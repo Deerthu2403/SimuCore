@@ -379,3 +379,14 @@ def test_api_refuses_bad_scenarios(api, body):  # noqa: F811
     assert api.post("/api/v2/whatif/run", json={"duration_s": 20, **body}).status_code == 422
     assert api.get("/api/v2/whatif/runs/not-a-run").status_code == 422
     assert api.get("/api/v2/whatif/runs/00000000-0000-0000-0000-000000000000").status_code == 404
+
+
+def test_a_baseline_can_share_the_load_of_the_alternative(bank):
+    load = {"type": "load_increase", "factor": 3}
+    r = run(bank, Scenario(changes=[load, {"type": "resource_change", "service": "bank-fraud",
+                                           "replicas": 2}],
+                           baseline_changes=[load], duration_s=40))
+    b, a = r["baseline"]["summary"]["entry"], r["alternative"]["summary"]["entry"]
+    assert b["requests_per_s"] == pytest.approx(a["requests_per_s"], rel=0.02)
+    assert r["alternative"]["summary"]["services"]["bank-fraud"]["replicas"] == 2
+    assert r["baseline"]["summary"]["services"]["bank-fraud"]["replicas"] == 1

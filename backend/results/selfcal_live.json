@@ -1,0 +1,407 @@
+{
+ "run_at": "2026-12-01T13:15:08Z",
+ "cycles": [
+  {
+   "rps": 10,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0122,
+   "after": 0.0122
+  },
+  {
+   "rps": 10,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0184,
+   "after": 0.0184
+  },
+  {
+   "rps": 20,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0186,
+   "after": 0.0186
+  },
+  {
+   "rps": 20,
+   "accepted": true,
+   "reason": "accepted: the error went down",
+   "before": 0.0319,
+   "after": 0.0141
+  },
+  {
+   "rps": 30,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0269,
+   "after": 0.0269
+  },
+  {
+   "rps": 30,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0145,
+   "after": 0.0145
+  },
+  {
+   "rps": 20,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0176,
+   "after": 0.0176
+  },
+  {
+   "rps": 20,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0214,
+   "after": 0.0214
+  },
+  {
+   "rps": 10,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0094,
+   "after": 0.0094
+  },
+  {
+   "rps": 10,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0145,
+   "after": 0.0145
+  },
+  {
+   "rps": 30,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0272,
+   "after": 0.0272
+  },
+  {
+   "rps": 30,
+   "accepted": false,
+   "reason": "already within 3%: nothing to correct",
+   "before": 0.0243,
+   "after": 0.0243
+  }
+ ],
+ "test": [
+  {
+   "rps": 15,
+   "static": {
+    "latency_mape": 0.0123,
+    "cpu_mae_points": 1.7552,
+    "calls_mape": 0.0614,
+    "services": {
+     "bank-authentication": {
+      "latency_rel": 0.0053,
+      "cpu_points": -0.525,
+      "predicted_ms": 1.31,
+      "measured_ms": 1.257
+     },
+     "bank-customer": {
+      "latency_rel": 0.0155,
+      "cpu_points": -0.748,
+      "predicted_ms": 6.48,
+      "measured_ms": 6.325
+     },
+     "bank-account": {
+      "latency_rel": -0.0157,
+      "cpu_points": -3.196,
+      "predicted_ms": 6.21,
+      "measured_ms": 6.367
+     },
+     "bank-transaction": {
+      "latency_rel": -0.034,
+      "cpu_points": -4.533,
+      "predicted_ms": 59.81,
+      "measured_ms": 61.916
+     },
+     "bank-payment": {
+      "latency_rel": -0.0078,
+      "cpu_points": -1.058,
+      "predicted_ms": 9.16,
+      "measured_ms": 9.238
+     },
+     "bank-fraud": {
+      "latency_rel": -0.0122,
+      "cpu_points": -1.617,
+      "predicted_ms": 4.65,
+      "measured_ms": 4.772
+     },
+     "bank-notification": {
+      "latency_rel": 0.0007,
+      "cpu_points": -0.607,
+      "predicted_ms": 0.82,
+      "measured_ms": 0.813
+     },
+     "bank-database": {
+      "latency_rel": -0.0069,
+      "cpu_points": -1.757,
+      "predicted_ms": 1.11,
+      "measured_ms": 1.179
+     }
+    }
+   },
+   "self_calibrated": {
+    "latency_mape": 0.0164,
+    "cpu_mae_points": 1.5214,
+    "calls_mape": 0.0751,
+    "services": {
+     "bank-authentication": {
+      "latency_rel": 0.0013,
+      "cpu_points": -0.395,
+      "predicted_ms": 1.27,
+      "measured_ms": 1.257
+     },
+     "bank-customer": {
+      "latency_rel": 0.0015,
+      "cpu_points": -0.798,
+      "predicted_ms": 6.34,
+      "measured_ms": 6.325
+     },
+     "bank-account": {
+      "latency_rel": 0.0223,
+      "cpu_points": -2.476,
+      "predicted_ms": 6.59,
+      "measured_ms": 6.367
+     },
+     "bank-transaction": {
+      "latency_rel": 0.0161,
+      "cpu_points": -4.293,
+      "predicted_ms": 62.91,
+      "measured_ms": 61.916
+     },
+     "bank-payment": {
+      "latency_rel": 0.0552,
+      "cpu_points": -0.668,
+      "predicted_ms": 9.79,
+      "measured_ms": 9.238
+     },
+     "bank-fraud": {
+      "latency_rel": 0.0298,
+      "cpu_points": -1.397,
+      "predicted_ms": 5.07,
+      "measured_ms": 4.772
+     },
+     "bank-notification": {
+      "latency_rel": 0.0037,
+      "cpu_points": -0.597,
+      "predicted_ms": 0.85,
+      "measured_ms": 0.813
+     },
+     "bank-database": {
+      "latency_rel": 0.0011,
+      "cpu_points": -1.547,
+      "predicted_ms": 1.19,
+      "measured_ms": 1.179
+     }
+    }
+   }
+  },
+  {
+   "rps": 25,
+   "static": {
+    "latency_mape": 0.0307,
+    "cpu_mae_points": 2.2187,
+    "calls_mape": 0.0625,
+    "services": {
+     "bank-authentication": {
+      "latency_rel": 0.0052,
+      "cpu_points": -0.992,
+      "predicted_ms": 1.3,
+      "measured_ms": 1.248
+     },
+     "bank-customer": {
+      "latency_rel": 0.0181,
+      "cpu_points": -1.104,
+      "predicted_ms": 6.44,
+      "measured_ms": 6.259
+     },
+     "bank-account": {
+      "latency_rel": -0.0277,
+      "cpu_points": -3.657,
+      "predicted_ms": 6.42,
+      "measured_ms": 6.697
+     },
+     "bank-transaction": {
+      "latency_rel": -0.0648,
+      "cpu_points": -6.631,
+      "predicted_ms": 63.17,
+      "measured_ms": 67.544
+     },
+     "bank-payment": {
+      "latency_rel": -0.0985,
+      "cpu_points": -0.681,
+      "predicted_ms": 9.0,
+      "measured_ms": 9.985
+     },
+     "bank-fraud": {
+      "latency_rel": -0.0098,
+      "cpu_points": -1.155,
+      "predicted_ms": 4.77,
+      "measured_ms": 4.868
+     },
+     "bank-notification": {
+      "latency_rel": -0.0026,
+      "cpu_points": -1.307,
+      "predicted_ms": 0.8,
+      "measured_ms": 0.826
+     },
+     "bank-database": {
+      "latency_rel": -0.0189,
+      "cpu_points": -2.222,
+      "predicted_ms": 1.12,
+      "measured_ms": 1.309
+     }
+    }
+   },
+   "self_calibrated": {
+    "latency_mape": 0.0175,
+    "cpu_mae_points": 1.8162,
+    "calls_mape": 0.0878,
+    "services": {
+     "bank-authentication": {
+      "latency_rel": -0.0028,
+      "cpu_points": -0.802,
+      "predicted_ms": 1.22,
+      "measured_ms": 1.248
+     },
+     "bank-customer": {
+      "latency_rel": -0.0149,
+      "cpu_points": -1.234,
+      "predicted_ms": 6.11,
+      "measured_ms": 6.259
+     },
+     "bank-account": {
+      "latency_rel": 0.0473,
+      "cpu_points": -2.327,
+      "predicted_ms": 7.17,
+      "measured_ms": 6.697
+     },
+     "bank-transaction": {
+      "latency_rel": 0.0075,
+      "cpu_points": -6.311,
+      "predicted_ms": 68.05,
+      "measured_ms": 67.544
+     },
+     "bank-payment": {
+      "latency_rel": -0.0275,
+      "cpu_points": -0.091,
+      "predicted_ms": 9.71,
+      "measured_ms": 9.985
+     },
+     "bank-fraud": {
+      "latency_rel": 0.0392,
+      "cpu_points": -0.865,
+      "predicted_ms": 5.26,
+      "measured_ms": 4.868
+     },
+     "bank-notification": {
+      "latency_rel": -0.0006,
+      "cpu_points": -1.287,
+      "predicted_ms": 0.82,
+      "measured_ms": 0.826
+     },
+     "bank-database": {
+      "latency_rel": 0.0001,
+      "cpu_points": -1.612,
+      "predicted_ms": 1.31,
+      "measured_ms": 1.309
+     }
+    }
+   }
+  }
+ ],
+ "batch_calibration": {
+  "mean_pct": 2.3,
+  "p95_pct": 5.1,
+  "rps_pct": 2.5
+ },
+ "learned_params": {
+  "bank-authentication": {
+   "own_ms": 1.255,
+   "own_ms_per_rps": -0.0029,
+   "idle_cpu_pct": 0.002,
+   "cpu_ms": 1.673
+  },
+  "bank-customer": {
+   "own_ms": 4.582,
+   "own_ms_per_rps": -0.0365,
+   "idle_cpu_pct": 0.006,
+   "cpu_ms": 6.947
+  },
+  "bank-account": {
+   "own_ms": 4.44,
+   "own_ms_per_rps": 0.0047,
+   "idle_cpu_pct": 0.002,
+   "cpu_ms": 5.129
+  },
+  "bank-transaction": {
+   "own_ms": 20.099,
+   "own_ms_per_rps": 0.1,
+   "idle_cpu_pct": 0.0,
+   "cpu_ms": 26.958
+  },
+  "bank-payment": {
+   "own_ms": 6.875,
+   "own_ms_per_rps": 0.087,
+   "idle_cpu_pct": 0.023,
+   "cpu_ms": 9.246
+  },
+  "bank-fraud": {
+   "own_ms": 3.53,
+   "own_ms_per_rps": 0.0379,
+   "idle_cpu_pct": 0.01,
+   "cpu_ms": 5.45
+  },
+  "bank-notification": {
+   "own_ms": 0.816,
+   "own_ms_per_rps": 0.0032,
+   "idle_cpu_pct": 0.0,
+   "cpu_ms": 3.736
+  },
+  "bank-database": {
+   "own_ms": 1.08,
+   "own_ms_per_rps": 0.0017,
+   "idle_cpu_pct": 0.0,
+   "cpu_ms": 1.247
+  }
+ },
+ "static_params": {
+  "bank-authentication": {
+   "own_ms": 1.255,
+   "cpu_ms": 1.314
+  },
+  "bank-customer": {
+   "own_ms": 4.59,
+   "cpu_ms": 6.664
+  },
+  "bank-account": {
+   "own_ms": 4.44,
+   "cpu_ms": 4.363
+  },
+  "bank-transaction": {
+   "own_ms": 20.01,
+   "cpu_ms": 27.187
+  },
+  "bank-payment": {
+   "own_ms": 6.86,
+   "cpu_ms": 7.908
+  },
+  "bank-fraud": {
+   "own_ms": 3.525,
+   "cpu_ms": 4.657
+  },
+  "bank-notification": {
+   "own_ms": 0.815,
+   "cpu_ms": 4.982
+  },
+  "bank-database": {
+   "own_ms": 1.08,
+   "cpu_ms": 1.238
+  }
+ },
+ "stored_events": 36
+}

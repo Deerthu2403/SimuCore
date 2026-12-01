@@ -352,3 +352,32 @@ button.event:hover { background: var(--hover); }
 .whatif-table .pair { white-space: nowrap; }
 .label-sim { display: flex; font-size: 10.5px; }
 @media (max-width: 1300px) { .whatif-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .whatif-panel > [data-testid=whatif-services] { grid-column: 1 / -1; } }
+
+/* optimisation and self-calibration */
+.optimize-panel { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
+.optimize-panel > section { min-width: 0; overflow-x: auto; }
+.optimize-panel > .note, .optimize-panel > [data-testid=selfcal] { grid-column: 1 / -1; }
+.optimize-panel h3 { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--text2); padding: 4px 2px 0; }
+.optimize-panel h3 .linklike { margin-left: auto; font-weight: 400; }
+.optimize-form { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 6px 0; font-size: 12px; }
+.optimize-form label { display: flex; justify-content: space-between; gap: 8px; align-items: center; color: var(--text2); }
+.optimize-form input { width: 80px; height: 24px; background: var(--raised); color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
+.optimize-progress { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; font-size: 11px; }
+.optimize-progress progress { width: 100%; }
+.optimize-chart { margin: 4px 0 8px; }
+.optimize-chart svg { width: 100%; height: auto; display: block; background: color-mix(in srgb, var(--raised) 60%, transparent); border-radius: 4px; }
+.optimize-chart .axis { fill: var(--text3); font-size: 9px; }
+.optimize-chart .pt { cursor: pointer; }
+.optimize-chart figcaption { font-size: 10.5px; color: var(--text3); }
+.legend-row { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.legend-row i { display: inline-block; vertical-align: -1px; margin-right: 3px; }
+.legend-row .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); }
+.legend-row .dot.big { width: 10px; height: 10px; }
+.legend-row .sq { width: 8px; height: 8px; border: 2px solid #ffcc66; }
+.optimize-cards { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; }
+.optimize-cards > li { border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 5px; padding: 5px 8px; font-size: 11.5px; }
+.optimize-cards > li.on { background: color-mix(in srgb, var(--c) 10%, var(--panel)); }
+.optimize-cards .head { display: flex; gap: 6px; align-items: baseline; text-align: left; width: 100%; }
+.optimize-cards .tradeoffs { margin: 3px 0 3px 14px; padding: 0; color: var(--text2); }
+.optimize-cards details { color: var(--text2); }
+.optimize-config td b, .optimize-panel table b { color: var(--text); }

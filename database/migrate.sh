@@ -54,6 +54,7 @@ GRANT SELECT, INSERT ON twin_structure, twin_transition, twin_snapshot TO twin_w
 GRANT SELECT, INSERT ON propagation_event TO twin_writer;
 GRANT UPDATE (closed_at, outcome) ON propagation_event TO twin_writer;
 GRANT SELECT, INSERT ON whatif_run TO twin_writer;
+GRANT SELECT, INSERT ON optimization_result, calibration_event TO twin_writer;
 GRANT EXECUTE ON FUNCTION prune_twin_history(integer) TO twin_writer;
 
 -- The AI service records its own opinions. It cannot see measurements in the database (it gets them

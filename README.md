@@ -24,8 +24,8 @@ every recommendation.
 | Explainable recommendations | `backend/app/explain`, `recommendation` | 1 / 5 | ✅ propagation explanations; rest in P5 |
 | AI anomaly & failure prediction | `intelligence` | 3 / 6 | ✅ Isolation Forest and XGBoost, validated on the running bank ([doc 12](docs/12-ai-module.md)) |
 | What-if simulation (SimPy) | `backend/app/whatif` | 4 / 8 | ✅ discrete-event model on a calibrated virtual copy, ten scenarios, 3D what-if mode, validated against controlled experiments ([doc 14](docs/14-whatif-simulation.md)) |
-| Resource optimisation (NSGA-II) | `backend/app/optimization` | 5 | 📐 contract defined |
-| Self-calibration | `backend/app/calibration` | 5 | 📐 contract defined |
+| Resource optimisation (NSGA-II) | `backend/app/optimize` | 5 / 9 | ✅ five objectives through the simulation, Pareto front, recommendations with trade-offs, inspected in 3D; recommendations only ([doc 15](docs/15-optimization-calibration.md)) |
+| Self-calibration | `backend/app/calibration` | 5 / 9 | ✅ recursive least squares on the simulation model, guarded and recorded ([doc 15](docs/15-optimization-calibration.md)) |
 
 ## Repository layout
 
@@ -77,6 +77,7 @@ SimuCore/
 12. [Anomaly detection and failure prediction](docs/12-ai-module.md)
 13. [Failure propagation analysis](docs/13-failure-propagation.md)
 14. [What-if simulation](docs/14-whatif-simulation.md)
+15. [Optimisation and self-calibration](docs/15-optimization-calibration.md)
 
 ## Getting started (local, Windows PowerShell)
 
@@ -173,3 +174,4 @@ Latest stack results: [infra/results/stack.md](infra/results/stack.md).
 AI module (training, recordings, live check): see [doc 12](docs/12-ai-module.md).
 Failure propagation (live check on the real bank): see [doc 13](docs/13-failure-propagation.md).
 What-if simulation (validation against controlled experiments): see [doc 14](docs/14-whatif-simulation.md).
+Optimisation and self-calibration (repeatable experiments): see [doc 15](docs/15-optimization-calibration.md).

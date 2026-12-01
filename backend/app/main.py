@@ -5,6 +5,7 @@ Run:  uvicorn app.main:app --reload   (from the backend/ directory)
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -18,7 +19,7 @@ from app.adapters import (
     SimulatedAdapter,
     TelemetryAdapter,
 )
-from app.api import v2, whatif
+from app.api import optimize, v2, whatif
 from app.api.v1 import api_router
 from app.api.v1.ws import router as ws_router
 from app.core.config import Settings, get_settings
@@ -35,6 +36,7 @@ from app.simulation.bank_topology import build_reference_topology
 from app.simulation.infrastructure import SimulatedBankInfrastructure
 from app.twin.state import TwinState
 from app.twin.sync import TwinSynchronizer
+from app.whatif.service import WhatIfService
 
 
 def build_adapter(
@@ -81,14 +83,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         insights = InsightSync(twin_sync.twin, InsightFeed(settings.twin_ai_ws), twin_sync.hub) \
             if twin_sync and settings.twin_ai_ws else None
         app.state.insight_sync = insights
+        app.state.whatif = WhatIfService()
         await sync.start()
         if twin_sync:
             await twin_sync.start()
         if insights:
             await insights.start()
+        selfcal = None
+        if twin_sync and settings.whatif_selfcal_interval_s > 0:
+            selfcal = asyncio.create_task(app.state.whatif.self_calibration_loop(
+                twin_sync.twin, twin_sync.history, settings.whatif_selfcal_interval_s))
         try:
             yield
         finally:
+            if selfcal:
+                selfcal.cancel()
             if insights:
                 await insights.stop()
             if twin_sync:
@@ -104,6 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(v2.router)
     app.include_router(v2.ws_router)
     app.include_router(whatif.router)
+    app.include_router(optimize.router)
     app.state.settings = settings
     app.mount("/metrics", make_asgi_app())
     return app

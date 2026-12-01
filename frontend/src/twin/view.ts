@@ -26,7 +26,7 @@ interface ViewStore {
   bottom: boolean;
   leftTab: "overview" | "health";
   rightTab: "metrics" | "dependencies" | "events" | "ai";
-  bottomTab: "alerts" | "events" | "ai" | "impact" | "whatif";
+  bottomTab: "alerts" | "events" | "ai" | "impact" | "whatif" | "optimize";
   /** The rig consumes requests by sequence number. */
   camera: { seq: number; req: CameraRequest };
   select: (s: Selection, opts?: { fly?: boolean }) => void;

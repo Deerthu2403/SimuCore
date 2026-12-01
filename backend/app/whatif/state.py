@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import copy
 import math
+import os
 from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING
 
@@ -35,7 +36,8 @@ if TYPE_CHECKING:
 QUEUE_TIMEOUT_S = 1.0  # bankcommon.app.QUEUE_TIMEOUT_S
 MEM_LIMIT_MB = 256.0  # the budget of a service process (docs/09)
 BREAKER_THRESHOLD, BREAKER_COOLDOWN_S = 5, 3.0  # bankcommon.client.CircuitBreaker
-DEFAULT_CORES = 8
+# The bank runs as processes on the machine the stack runs on; a container sees its cores.
+DEFAULT_CORES = os.cpu_count() or 8
 
 
 @dataclass
@@ -49,6 +51,10 @@ class ServiceSpec:
     own_ms: float = 10.0  # mean processing time of its own, without its calls
     own_sigma: float = 0.6  # log-normal shape of the own time
     cpu_ms: float = 1.0  # CPU time per request (one core)
+    cpu_share: float = 1.0  # share of a core each replica is given (a vCPU allocation, <= 1)
+    own_ms_per_rps: float = 0.0  # own time grows with the load: ms more per request/s arriving
+    idle_cpu_pct: float = 0.0  # CPU a replica uses without requests (metrics, health checks)
+    criticality: int = 3  # 1-5, from the dependency map
     mem_mb: float = 60.0
     mem_limit_mb: float = MEM_LIMIT_MB
     queue_timeout_s: float = QUEUE_TIMEOUT_S
@@ -151,6 +157,7 @@ def from_map(dependency_map: dict, rps: float = 10.0) -> VirtualState:
             [host.id],
             own_ms=max(2.0, s["baseline_latency_ms"] * 0.4),
             cpu_ms=2.0,
+            criticality=s["criticality"],
         )
         for n, s in services.items()
     }
@@ -224,6 +231,7 @@ def from_twin(
             s["max_concurrency"],
             1,
             [host],
+            criticality=s["criticality"],
             cpu_ms=min(50.0, (cpu / 100 / rps * 1000) if cpu is not None and rps > 0.2 else 2.0),
             mem_mb=mem / 1048576 if mem else 60.0,
             mem_limit_mb=round(limit),

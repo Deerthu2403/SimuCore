@@ -178,7 +178,7 @@ async def p03(s: Stack) -> dict:
         "SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace "
         "AND relkind IN ('r','p') AND NOT relispartition")
     await conn.close()
-    assert n == 32, n  # 22 of Phase 1, 3 of monitoring, 6 of the digital twin, 1 of the AI
+    assert n == 34, n  # 22 of Phase 1, 3 of monitoring, 8 of the digital twin, 1 of the AI
     return {"tables": n}
 
 

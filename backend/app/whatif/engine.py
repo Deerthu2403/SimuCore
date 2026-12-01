@@ -119,6 +119,7 @@ class Replica:
         self.host = host
         self.slots = simpy.Resource(env, capacity=svc.slots)
         self.cpu = simpy.Resource(env, capacity=1)
+        self.share = max(0.05, min(1.0, svc.cpu_share))
         self.waiting = 0
         self.state = "up"  # up | crashed | starting | downtime
         self.latency: tuple[float, float] | None = None  # ms, jitter
@@ -187,6 +188,7 @@ class Simulation:
         self.samples = {sid: defaultdict(lambda: [0.0] * nb) for sid in self.svc}
         self.sample_n = [0] * nb
         self.breaker_b = {e.id: [0] * nb for e in self.state.edges}
+        self.arrived = {sid: [0] * nb for sid in self.svc}
 
     # ---------------------------------------------------------------------- helpers
     def bucket(self) -> int:
@@ -228,23 +230,33 @@ class Simulation:
             q = min(QUANTUM, left)
             with rep.cpu.request() as g:
                 yield g
+                # a smaller vCPU allocation stretches the same work over more time
+                wall = q / rep.share
                 if rep.host.contended:
                     with rep.host.cores.request() as h:
                         yield h
-                        yield self.env.timeout(q)
+                        yield self.env.timeout(wall)
                 else:
-                    yield self.env.timeout(q)
+                    yield self.env.timeout(wall)
             rep.cpu_busy += q
             left -= q
 
     def own_time(self, s: ServiceSpec) -> float:
-        mean = max(s.own_ms, 0.05) / 1000
+        ms = s.own_ms + s.own_ms_per_rps * self.recent_rps(s.id)
+        mean = max(ms, 0.05) / 1000
         if s.own_dist == "exponential":
             return self.rng["work"].expovariate(1 / mean)
         if s.own_dist == "fixed":
             return mean
         mu = math.log(mean) - s.own_sigma**2 / 2
         return self.rng["work"].lognormvariate(mu, s.own_sigma)
+
+    def recent_rps(self, sid: str) -> float:
+        """Requests per second that reached the service in the last full bucket."""
+        b = self.bucket()
+        if b == 0:
+            return self.arrived[sid][0] / max(self.env.now, 0.5)
+        return self.arrived[sid][b - 1] / self.sc.bucket_s
 
     def count(self, calls: float) -> int:
         whole = int(calls)
@@ -259,6 +271,7 @@ class Simulation:
             yield env.timeout(self.state.refused_s)
             return False, "unreachable"
         start, b = env.now, self.bucket()
+        self.arrived[sid][b] += 1
 
         def done(ok: bool, reason: str):
             bk = self.svc_b[sid][b]
@@ -408,6 +421,8 @@ class Simulation:
         for c in self.sc.changes:
             if isinstance(c, ServiceFailure):
                 reps = self.reps[c.service]
+                if c.replica is not None:
+                    reps = reps[c.replica : c.replica + 1]
                 self.at(
                     c.at_s,
                     lambda reps=reps, k=c.kind: [
@@ -499,7 +514,10 @@ class Simulation:
             b = self.bucket()
             yield self.env.timeout(self.sc.bucket_s)
             for sid, reps in self.reps.items():
-                self.samples[sid]["cpu"][b] = sum(r.cpu_busy for r in reps) / self.sc.bucket_s
+                idle = self.svc[sid].idle_cpu_pct / 100 * sum(
+                    1 for r in reps if r.state not in ("crashed", "starting"))
+                busy = sum(r.cpu_busy for r in reps) / self.sc.bucket_s
+                self.samples[sid]["cpu"][b] = busy + idle
                 for r in reps:
                     r.cpu_busy = 0.0
 
@@ -677,6 +695,8 @@ def apply_structure(state: VirtualState, scenario: Scenario) -> VirtualState:
                 st.hosts[s.hosts[0]].cores = c.host_cores
             if c.queue_limit is not None:
                 s.queue_cap = c.queue_limit
+            if c.cpu_share is not None:
+                s.cpu_share = c.cpu_share
     for c in scenario.changes:
         sid = getattr(c, "service", None)
         if sid is not None and not isinstance(c, LoadIncrease | AddServer):

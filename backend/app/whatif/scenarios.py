@@ -26,6 +26,7 @@ class ServiceFailure(_Change):
     at_s: At = 0
     until_s: At | None = None
     kind: Literal["crash", "downtime"] = "crash"
+    replica: int | None = Field(default=None, ge=0, le=49)  # only this replica; None: all
 
 
 class LoadIncrease(_Change):
@@ -111,10 +112,13 @@ class ResourceChange(_Change):
     host_cores: int | None = Field(default=None, ge=1, le=128)
     # requests that may wait for a slot; by default as many as there are slots (as the services do)
     queue_limit: int | None = Field(default=None, ge=0, le=100_000)
+    # share of a core per replica: one Python process cannot use more than one
+    cpu_share: float | None = Field(default=None, ge=0.1, le=1.0)
 
     @model_validator(mode="after")
     def something(self) -> ResourceChange:
-        given = (self.slots, self.replicas, self.mem_limit_mb, self.host_cores, self.queue_limit)
+        given = (self.slots, self.replicas, self.mem_limit_mb, self.host_cores, self.queue_limit,
+                 self.cpu_share)
         if all(v is None for v in given):
             raise ValueError("change at least one resource")
         return self
@@ -156,6 +160,8 @@ class Scenario(BaseModel):
 
     name: str = Field(default="What-if", max_length=120)
     changes: list[Change] = Field(default_factory=list, max_length=20)
+    # what the baseline gets too (e.g. the same peak load), so that only the rest is compared
+    baseline_changes: list[Change] = Field(default_factory=list, max_length=20)
     duration_s: float = Field(default=120, ge=10, le=900)
     warmup_s: float = Field(default=10, ge=0, le=120)
     seed: int = Field(default=7, ge=0, le=2**31)

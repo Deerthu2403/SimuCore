@@ -1586,6 +1586,96 @@ check("U42", "What-if: a saved run opens again, its report downloads, the API re
   return { report_bytes: md.length };
 });
 
+// ------------------------------------------------------------- optimisation, calibration
+async function openOptimise(page) {
+  await page.evaluate(() => document.activeElement?.blur());
+  const tabs = await page.$$("[data-testid=drawer] [role=tab]");
+  for (const t of tabs) if ((await t.textContent()).includes("Optimise")) await t.click();
+  await until("optimise panel", () => page.$("[data-testid=optimize-panel]"), 5);
+}
+
+check("U43", "Optimisation: NSGA-II recommendations with trade-offs; the bank is not touched", async (page) => {
+  await settled();
+  const writes = [];
+  page.on("request", (r) => { if (r.method() !== "GET") writes.push([r.method(), new URL(r.url()).pathname]); });
+  const pids = await Promise.all(["database", "transaction", "account"].map(pidOf));
+  await openOptimise(page);
+  ok((await page.textContent("[data-testid=optimize-run]")).includes("Recommendations only"), "says so");
+  await setValue(page, 'input[aria-label="Population"]', 8);
+  await setValue(page, 'input[aria-label="Generations"]', 2);
+  const t0 = Date.now();
+  await page.click("[data-testid=optimize-start]");
+  await until("progress", () => page.$("[data-testid=optimize-progress]"), 10);
+  await until("optimised", () => page.$("[data-testid=optimize-progress][data-status=done]"), 300, 500);
+  const took = (Date.now() - t0) / 1000;
+  await until("recommendations", async () => (await page.$$("[data-testid=optimize-recommendations] [data-priority]")).length === 4, 10);
+  const pts = await page.$$("[data-testid=optimize-tradeoffs] circle.pt");
+  ok(pts.length >= 4, `points ${pts.length}`);
+  const text = await page.textContent("[data-testid=optimize-recommendations]");
+  ok(text.includes("No configuration is best in every objective"), "no universal optimum");
+  ok(text.includes("against now"), "trade-offs against now");
+  const runs = await (await fetch(`${BASE}/api/v2/optimize/runs?limit=1`)).json();
+  const run = await (await fetch(`${BASE}/api/v2/optimize/runs/${runs[0].id}`)).json();
+  ok(run.recommendations.length === 4 && run.current.objectives.cost > 0, "stored");
+  // the shown comparison equals the API's
+  await page.click("[data-testid=optimize-recommendations] [data-priority=cheapest] .head");
+  const shown = await page.textContent("[data-testid=optimize-compare] [data-objective=cost]");
+  const cheap = run.recommendations.find((r) => r.priority === "cheapest");
+  ok(shown.includes(`${Math.round(cheap.objectives.cost)} USD`), shown);
+  same(await Promise.all(["database", "transaction", "account"].map(pidOf)), pids, "bank processes untouched");
+  ok((await api()).components.filter((c) => c.type === "microservice").every((c) => c.status === "healthy"), "twin healthy");
+  ok(writes.every(([m, p]) => m === "POST" && p === "/api/v2/optimize"), writes);
+  await page.screenshot({ path: join(OUT, "optimize-panel.png") });
+  return { optimised_in_s: took, evaluations: run.evaluations, front: run.front.length, writes };
+});
+
+check("U44", "A recommendation inspected in 3D against the current configuration, at the same load", async (page) => {
+  await openOptimise(page);
+  await until("recommendations", () => page.$("[data-testid=inspect-resilient]"), 30);
+  const runs = await (await fetch(`${BASE}/api/v2/optimize/runs?limit=1`)).json();
+  const opt = await (await fetch(`${BASE}/api/v2/optimize/runs/${runs[0].id}`)).json();
+  const rec = opt.recommendations.find((r) => r.priority === "resilient");
+  await page.click("[data-testid=inspect-resilient]");
+  await until("what-if run", async () => (await page.textContent("[data-testid=whatif-banner]").catch(() => "")).includes("Optimised (resilient)"), 120, 500);
+  await until("virtual look", () => virtualOn(page), 10);
+  const href = await page.getAttribute("[data-testid=whatif-report]", "href");
+  const run = await (await fetch(BASE + href.replace("/report", ""))).json();
+  const b = run.baseline.summary.entry, a = run.alternative.summary.entry;
+  ok(Math.abs(b.requests_per_s - a.requests_per_s) / b.requests_per_s < 0.05, [b.requests_per_s, a.requests_per_s]);
+  for (const [sid, s] of Object.entries(rec.config.services)) {
+    same(run.alternative.summary.services[sid].replicas, s.replicas, `${sid} replicas`);
+    same(run.baseline.summary.services[sid].replicas, 1, `${sid} baseline replicas`);
+  }
+  if (rec.config.servers > 1) {
+    await until("added server in the scene", async () => (await hook(page, "nodes")).includes("virtual-server-1"), 10);
+  }
+  await page.screenshot({ path: join(OUT, "optimize-inspect.png") });
+  await page.keyboard.press("w");
+  await until("live again", async () => (await hook(page, "virtual")) < 0.05, 10);
+  return { servers: rec.config.servers, failure_risk: rec.objectives.failure_risk };
+});
+
+check("U45", "Self-calibration: a cycle compares prediction and measurement, updates the model, is stored", async (page) => {
+  await settled();
+  await openOptimise(page);
+  const before = (await (await fetch(`${BASE}/api/v2/whatif/calibration`)).json()).cycles;
+  await page.click("[data-testid=selfcal-now]");
+  await until("cycle shown", async () => {
+    const info = await (await fetch(`${BASE}/api/v2/whatif/calibration`)).json();
+    return info.cycles > before && (await page.$("[data-testid=selfcal-last]"));
+  }, 120, 1000);
+  const info = await (await fetch(`${BASE}/api/v2/whatif/calibration`)).json();
+  const ev = info.events.find((e) => e.error_before);
+  ok(ev && ev.error_after && ev.eligible.length >= 4, ev);
+  ok((await page.textContent("[data-testid=selfcal-last]")).includes("latency error"), "shown");
+  await until("stored", async () => {
+    const h = await (await fetch(`${BASE}/api/v2/whatif/calibration/history?minutes=30`)).json();
+    return h.some((x) => x.id === ev.id);
+  }, 20, 1000);
+  ok(await page.$("[data-testid=selfcal-params] tbody tr"), "parameters shown");
+  return { error_before: ev.error_before.latency_mape, error_after: ev.error_after.latency_mape, accepted: ev.accepted };
+});
+
 // ---------------------------------------------------------------------- main
 const wanted = process.argv.slice(2);
 const results = [];

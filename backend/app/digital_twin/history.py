@@ -39,6 +39,14 @@ WHATIF = ("INSERT INTO whatif_run (id, created_at, twin_run_id, name, changes, s
           "baseline, alternative, comparison, verdict, success_baseline, success_alternative, "
           "p95_baseline_ms, p95_alternative_ms, source, origin) VALUES "
           "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) ON CONFLICT DO NOTHING")
+OPTIMIZATION = ("INSERT INTO optimization_result (id, created_at, twin_run_id, settings, pop_size, "
+                "generations, evaluations, current, front, recommendations, history, state, "
+                "origin) "
+                "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) ON CONFLICT DO NOTHING")
+CALIBRATION = ("INSERT INTO calibration_event (id, ts, twin_run_id, accepted, reason, eligible, "
+               "latency_mape_before, latency_mape_after, cpu_mae_before, cpu_mae_after, "
+               "params_before, params_after, detail, origin) VALUES "
+               "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) ON CONFLICT DO NOTHING")
 SNAPSHOT = ("INSERT INTO twin_snapshot (ts, run_id, version, structure, origin, statuses) "
             "VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING")
 
@@ -222,6 +230,58 @@ class TwinHistory:
             run["comparison"]["verdict"], c["success_rate"]["baseline"],
             c["success_rate"]["alternative"], c["latency_ms"]["baseline"],
             c["latency_ms"]["alternative"], run["state"]["source"], twin.origin))
+
+    def store_optimization(self, r: dict, state: dict, twin: DigitalTwin) -> None:
+        self._push(OPTIMIZATION, (
+            uuid.UUID(r["id"]), datetime.fromisoformat(r["created_at"]), twin.run_id,
+            _dump(r["settings"]), r["pop_size"], r["generations"], r["evaluations"],
+            _dump(r["current"]), _dump(r["front"]), _dump(r["recommendations"]),
+            _dump(r["history"]), _dump(state), twin.origin))
+
+    def store_calibration(self, e: dict, twin: DigitalTwin) -> None:
+        b, a = e.get("error_before") or {}, e.get("error_after") or {}
+        self._push(CALIBRATION, (
+            uuid.UUID(e["id"]), datetime.fromisoformat(e["ts"]), twin.run_id, e["accepted"],
+            e["reason"], list(e["eligible"]), b.get("latency_mape"), a.get("latency_mape"),
+            b.get("cpu_mae_points"), a.get("cpu_mae_points"),
+            _dump(e.get("params_before")), _dump(e.get("params_after")),
+            _dump({k: e.get(k) for k in ("error_before", "error_after", "updates", "ingress",
+                                         "wall_s")}), twin.origin))
+
+    async def optimization_runs(self, limit: int) -> list[dict]:
+        rows = await self._fetch(
+            "SELECT id, created_at, settings, evaluations, recommendations "
+            "FROM optimization_result "
+            "ORDER BY created_at DESC LIMIT $1", limit)
+        return [{"id": str(r["id"]), "created_at": r["created_at"].isoformat(),
+                 "settings": json.loads(r["settings"]), "evaluations": r["evaluations"],
+                 "recommendations": [{k: x[k] for k in ("priority", "objectives")}
+                                     for x in json.loads(r["recommendations"])]} for r in rows]
+
+    async def optimization_run(self, run_id: str) -> dict | None:
+        rows = await self._fetch("SELECT * FROM optimization_result WHERE id = $1",
+                                 uuid.UUID(run_id))
+        if not rows:
+            return None
+        r = rows[0]
+        return {"id": str(r["id"]), "created_at": r["created_at"].isoformat(),
+                "pop_size": r["pop_size"], "generations": r["generations"],
+                "evaluations": r["evaluations"],
+                **{k: json.loads(r[k]) for k in ("settings", "current", "front",
+                                                 "recommendations", "history")}}
+
+    async def calibration_history(self, start: datetime, end: datetime, limit: int) -> list[dict]:
+        rows = await self._fetch(
+            "SELECT id, ts, accepted, reason, eligible, latency_mape_before, latency_mape_after, "
+            "cpu_mae_before, cpu_mae_after, params_after FROM calibration_event "
+            "WHERE ts >= $1 AND ts < $2 ORDER BY ts DESC LIMIT $3", start, end, limit)
+        return [{"id": str(r["id"]), "ts": r["ts"].isoformat(), "accepted": r["accepted"],
+                 "reason": r["reason"], "eligible": list(r["eligible"]),
+                 "latency_mape_before": r["latency_mape_before"],
+                 "latency_mape_after": r["latency_mape_after"],
+                 "cpu_mae_before": r["cpu_mae_before"], "cpu_mae_after": r["cpu_mae_after"],
+                 "params_after": json.loads(r["params_after"]) if r["params_after"] else None}
+                for r in rows]
 
     async def whatif_runs(self, limit: int) -> list[dict]:
         rows = await self._fetch(

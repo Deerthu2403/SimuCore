@@ -98,7 +98,8 @@ def _errors(r: dict, targets: dict) -> dict:
 
 def run(state: VirtualState, scenario: Scenario) -> dict:
     """The baseline and the alternative on the same virtual state, and their comparison."""
-    base_sc = scenario.model_copy(update={"changes": []})
+    base_sc = scenario.model_copy(update={"changes": scenario.baseline_changes,
+                                          "baseline_changes": []})
     baseline = annotate(simulate(state, base_sc), None)
     alternative = annotate(simulate(state, scenario), baseline)
     return {

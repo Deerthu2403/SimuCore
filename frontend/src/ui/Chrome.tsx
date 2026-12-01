@@ -11,6 +11,7 @@ import { AI_COLOR } from "../twin/ai";
 import { AiPanel } from "./Ai";
 import { ImpactPanel } from "./Impact";
 import { WhatIfPanel } from "./WhatIf";
+import { OptimizePanel } from "./Optimize";
 import { enter, leave, useWhatIf, VIRTUAL_COLOR } from "../twin/whatif";
 import { IMPACT_COLOR } from "../twin/impact";
 import { useNow } from "./hooks";
@@ -281,7 +282,7 @@ export function Drawer() {
   const affected = useTwin((s) => s.mirror?.summary.propagation.affected ?? 0);
   const simulated = useImpact((s) => !!s.simulation);
   return (
-    <section className={`panel bottom ${tab === "ai" || tab === "impact" || tab === "whatif" ? "tall" : ""}`} aria-label="Alerts and events" data-testid="drawer">
+    <section className={`panel bottom ${tab === "ai" || tab === "impact" || tab === "whatif" || tab === "optimize" ? "tall" : ""}`} aria-label="Alerts and events" data-testid="drawer">
       <Tabs value={tab} onChange={(t) => set({ bottomTab: t })} items={[
         ["alerts", <>Alerts <span className={`count ${n ? "hot" : ""}`} data-testid="alert-count">{n}</span></>],
         ["events", "Event history"],
@@ -290,8 +291,9 @@ export function Drawer() {
         ["impact", <>Failure impact <span className="count" data-testid="impact-count" title={simulated ? "a simulation is shown" : `${affected} components affected`}>
           <Icon name="graph" size={11} color={IMPACT_COLOR} />{simulated ? "sim" : affected}</span></>],
         ["whatif", <><Icon name="flask" size={12} color={VIRTUAL_COLOR} /> What-if</>],
+        ["optimize", <><Icon name="gauge" size={12} /> Optimise</>],
       ]} />
-      <div className="scroll">{tab === "alerts" ? <Alerts /> : tab === "events" ? <EventList /> : tab === "ai" ? <AiPanel /> : tab === "impact" ? <ImpactPanel /> : <WhatIfPanel />}</div>
+      <div className="scroll">{tab === "alerts" ? <Alerts /> : tab === "events" ? <EventList /> : tab === "ai" ? <AiPanel /> : tab === "impact" ? <ImpactPanel /> : tab === "whatif" ? <WhatIfPanel /> : <OptimizePanel />}</div>
     </section>
   );
 }
