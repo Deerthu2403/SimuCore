@@ -73,6 +73,11 @@ class DigitalTwin:
         #: how the current failures may spread, and what earlier ones did
         self.impact = ImpactTracker()
 
+    @property
+    def dependency_map(self) -> dict:
+        """A copy: what the twin was built from. Readers cannot change the twin through it."""
+        return copy.deepcopy(self._map)
+
     # ------------------------------------------------------------------ changing
     def apply(self, obs: Observation, now: datetime | None = None) -> Change:
         """Bring the twin in line with one observation."""

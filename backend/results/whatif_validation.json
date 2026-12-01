@@ -1,0 +1,3121 @@
+{
+ "run_at": "2026-12-01T05:51:37Z",
+ "calibration": {
+  "rounds": 5,
+  "duration_s": 90,
+  "error": {
+   "mean_pct": 3.2,
+   "p95_pct": 4.6,
+   "rps_pct": 2.8
+  },
+  "history": [
+   {
+    "mean_pct": 42.3,
+    "p95_pct": 47.0,
+    "rps_pct": 4.4
+   },
+   {
+    "mean_pct": 7.1,
+    "p95_pct": 17.1,
+    "rps_pct": 2.3
+   },
+   {
+    "mean_pct": 2.4,
+    "p95_pct": 6.5,
+    "rps_pct": 3.6
+   },
+   {
+    "mean_pct": 3.6,
+    "p95_pct": 7.8,
+    "rps_pct": 4.1
+   },
+   {
+    "mean_pct": 2.7,
+    "p95_pct": 5.5,
+    "rps_pct": 3.5
+   }
+  ],
+  "per_service": {
+   "bank-authentication": {
+    "measured_mean_ms": 1.5760733333333334,
+    "simulated_mean_ms": 1.66,
+    "measured_p95_ms": 4.006313333333334,
+    "simulated_p95_ms": 4.05,
+    "measured_rps": 10.199993333333333,
+    "simulated_rps": 10.688,
+    "own_ms": 1.62,
+    "own_sigma": 0.6906
+   },
+   "bank-customer": {
+    "measured_mean_ms": 8.28454,
+    "simulated_mean_ms": 8.23,
+    "measured_p95_ms": 16.109753333333334,
+    "simulated_p95_ms": 16.59,
+    "measured_rps": 2.54812,
+    "simulated_rps": 2.737,
+    "own_ms": 5.925,
+    "own_sigma": 0.5889
+   },
+   "bank-account": {
+    "measured_mean_ms": 7.986166666666667,
+    "simulated_mean_ms": 7.98,
+    "measured_p95_ms": 14.676653333333332,
+    "simulated_p95_ms": 15.23,
+    "measured_rps": 17.703446666666665,
+    "simulated_rps": 17.712,
+    "own_ms": 5.72,
+    "own_sigma": 0.5075
+   },
+   "bank-transaction": {
+    "measured_mean_ms": 81.80092666666665,
+    "simulated_mean_ms": 83.9,
+    "measured_p95_ms": 127.0802,
+    "simulated_p95_ms": 135.94,
+    "measured_rps": 3.4517866666666666,
+    "simulated_rps": 3.538,
+    "own_ms": 30.925,
+    "own_sigma": 0.5908
+   },
+   "bank-payment": {
+    "measured_mean_ms": 12.297946666666666,
+    "simulated_mean_ms": 12.32,
+    "measured_p95_ms": 24.23427333333333,
+    "simulated_p95_ms": 26.34,
+    "measured_rps": 2.9999933333333333,
+    "simulated_rps": 3.038,
+    "own_ms": 9.63,
+    "own_sigma": 0.6117
+   },
+   "bank-fraud": {
+    "measured_mean_ms": 6.226213333333334,
+    "simulated_mean_ms": 5.84,
+    "measured_p95_ms": 9.98056,
+    "simulated_p95_ms": 10.07,
+    "measured_rps": 4.155506666666667,
+    "simulated_rps": 4.213,
+    "own_ms": 4.5,
+    "own_sigma": 0.4437
+   },
+   "bank-notification": {
+    "measured_mean_ms": 0.9191933333333334,
+    "simulated_mean_ms": 1.0,
+    "measured_p95_ms": 1.9392,
+    "simulated_p95_ms": 2.13,
+    "measured_rps": 1.4740600000000001,
+    "simulated_rps": 1.413,
+    "own_ms": 0.995,
+    "own_sigma": 0.5588
+   },
+   "bank-database": {
+    "measured_mean_ms": 1.5174333333333334,
+    "simulated_mean_ms": 1.49,
+    "measured_p95_ms": 2.7984333333333336,
+    "simulated_p95_ms": 2.86,
+    "measured_rps": 36.25186,
+    "simulated_rps": 36.612,
+    "own_ms": 1.475,
+    "own_sigma": 0.4539
+   }
+  }
+ },
+ "experiments": [
+  {
+   "code": "V01",
+   "title": "No change (a different moment than the calibration)",
+   "changes": [],
+   "workload_rps": 10,
+   "prediction_id": "32b49a98-e5b8-44bb-828d-bbe9fcc80875",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 9.957,
+       "measured": 8.76296
+      },
+      "latency_mean_ms": {
+       "predicted": 1.6,
+       "measured": 1.81795
+      },
+      "latency_ms": {
+       "predicted": 3.89,
+       "measured": 8.332116666666666
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.21,
+       "measured": 2.1238433333333333
+      },
+      "latency_mean_rel": -0.022,
+      "latency_p95_rel": -0.444,
+      "rps_rel": 0.136,
+      "error_abs": 0.0
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 2.641,
+       "measured": 2.0073366666666668
+      },
+      "latency_mean_ms": {
+       "predicted": 8.08,
+       "measured": 8.535806666666668
+      },
+      "latency_ms": {
+       "predicted": 15.26,
+       "measured": 14.048653333333334
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.36,
+       "measured": 1.6145133333333335
+      },
+      "latency_mean_rel": -0.046,
+      "latency_p95_rel": 0.086,
+      "rps_rel": 0.316,
+      "error_abs": 0.0
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 17.141,
+       "measured": 14.80347
+      },
+      "latency_mean_ms": {
+       "predicted": 8.06,
+       "measured": 8.431253333333334
+      },
+      "latency_ms": {
+       "predicted": 15.25,
+       "measured": 15.50624
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 8.33,
+       "measured": 11.128293333333334
+      },
+      "latency_mean_rel": -0.037,
+      "latency_p95_rel": -0.017,
+      "rps_rel": 0.158,
+      "error_abs": 0.0
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 3.293,
+       "measured": 2.8148
+      },
+      "latency_mean_ms": {
+       "predicted": 84.68,
+       "measured": 84.03826666666667
+      },
+      "latency_ms": {
+       "predicted": 143.62,
+       "measured": 135.59395
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 8.44,
+       "measured": 11.927016666666667
+      },
+      "latency_mean_rel": 0.008,
+      "latency_p95_rel": 0.059,
+      "rps_rel": 0.17,
+      "error_abs": 0.0
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 2.815,
+       "measured": 2.374093333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 12.6,
+       "measured": 12.560366666666665
+      },
+      "latency_ms": {
+       "predicted": 24.68,
+       "measured": 24.38347333333333
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 2.49,
+       "measured": 3.77317
+      },
+      "latency_mean_rel": 0.003,
+      "latency_p95_rel": 0.012,
+      "rps_rel": 0.186,
+      "error_abs": 0.0
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 3.989,
+       "measured": 3.5963333333333334
+      },
+      "latency_mean_ms": {
+       "predicted": 6.05,
+       "measured": 6.591513333333333
+      },
+      "latency_ms": {
+       "predicted": 10.8,
+       "measured": 10.53295
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.61,
+       "measured": 2.390063333333333
+      },
+      "latency_mean_rel": -0.054,
+      "latency_p95_rel": 0.025,
+      "rps_rel": 0.109,
+      "error_abs": 0.0
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 1.511,
+       "measured": 1.1666633333333332
+      },
+      "latency_mean_ms": {
+       "predicted": 0.94,
+       "measured": 1.00891
+      },
+      "latency_ms": {
+       "predicted": 2.02,
+       "measured": 2.25992
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.14,
+       "measured": 0.8101833333333334
+      },
+      "latency_mean_rel": -0.007,
+      "latency_p95_rel": -0.024,
+      "rps_rel": 0.295,
+      "error_abs": 0.0
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 34.859,
+       "measured": 29.966496666666668
+      },
+      "latency_mean_ms": {
+       "predicted": 1.51,
+       "measured": 1.40411
+      },
+      "latency_ms": {
+       "predicted": 2.9,
+       "measured": 2.45435
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 4.44,
+       "measured": 4.670133333333334
+      },
+      "latency_mean_rel": 0.011,
+      "latency_p95_rel": 0.045,
+      "rps_rel": 0.163,
+      "error_abs": 0.0
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 1.7,
+     "latency_p95": 3.5,
+     "rps": 16.7
+    },
+    "max_error_rate_diff_points": 0.0,
+    "status_agreement": "8/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 10.63,
+    "throughput_per_s": 10.63,
+    "success_rate": 1.0,
+    "latency_mean_ms": 31.47,
+    "latency_ms": 104.83,
+    "by_service": {
+     "bank-authentication": {
+      "requests_per_s": 0.315,
+      "success_rate": 1.0
+     },
+     "bank-customer": {
+      "requests_per_s": 1.13,
+      "success_rate": 1.0
+     },
+     "bank-account": {
+      "requests_per_s": 5.087,
+      "success_rate": 1.0
+     },
+     "bank-transaction": {
+      "requests_per_s": 3.293,
+      "success_rate": 1.0
+     },
+     "bank-fraud": {
+      "requests_per_s": 0.685,
+      "success_rate": 1.0
+     },
+     "bank-database": {
+      "requests_per_s": 0.12,
+      "success_rate": 1.0
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V02",
+   "title": "Workload x2",
+   "changes": [
+    {
+     "type": "load_increase",
+     "factor": 2
+    }
+   ],
+   "workload_rps": 20,
+   "prediction_id": "fcad31f9-6542-4bd9-b9e8-df2305aae3a6",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 20.304,
+       "measured": 19.01117
+      },
+      "latency_mean_ms": {
+       "predicted": 1.72,
+       "measured": 1.6749800000000001
+      },
+      "latency_ms": {
+       "predicted": 4.38,
+       "measured": 4.592683333333333
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 2.56,
+       "measured": 3.6747966666666665
+      },
+      "latency_mean_rel": 0.005,
+      "latency_p95_rel": -0.021,
+      "rps_rel": 0.068,
+      "error_abs": 0.0
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 5.5,
+       "measured": 4.26886
+      },
+      "latency_mean_ms": {
+       "predicted": 8.29,
+       "measured": 8.542936666666666
+      },
+      "latency_ms": {
+       "predicted": 15.39,
+       "measured": 16.107546666666668
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 2.8,
+       "measured": 3.4402766666666666
+      },
+      "latency_mean_rel": -0.025,
+      "latency_p95_rel": -0.045,
+      "rps_rel": 0.288,
+      "error_abs": 0.0
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 35.717,
+       "measured": 32.59245333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 8.85,
+       "measured": 9.046183333333333
+      },
+      "latency_ms": {
+       "predicted": 17.53,
+       "measured": 18.7811
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 17.52,
+       "measured": 22.285956666666667
+      },
+      "latency_mean_rel": -0.02,
+      "latency_p95_rel": -0.067,
+      "rps_rel": 0.096,
+      "error_abs": 0.0
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 6.989,
+       "measured": 6.133033333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 89.51,
+       "measured": 88.57036333333333
+      },
+      "latency_ms": {
+       "predicted": 150.05,
+       "measured": 145.3879
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 17.61,
+       "measured": 22.44226666666667
+      },
+      "latency_mean_rel": 0.011,
+      "latency_p95_rel": 0.032,
+      "rps_rel": 0.14,
+      "error_abs": 0.0
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 6.109,
+       "measured": 4.840236666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 12.84,
+       "measured": 12.633199999999999
+      },
+      "latency_ms": {
+       "predicted": 25.83,
+       "measured": 25.59029
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 5.28,
+       "measured": 6.44117
+      },
+      "latency_mean_rel": 0.016,
+      "latency_p95_rel": 0.009,
+      "rps_rel": 0.262,
+      "error_abs": 0.0
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 8.424,
+       "measured": 7.46288
+      },
+      "latency_mean_ms": {
+       "predicted": 6.13,
+       "measured": 6.52256
+      },
+      "latency_ms": {
+       "predicted": 10.37,
+       "measured": 10.203013333333333
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 3.42,
+       "measured": 4.201336666666666
+      },
+      "latency_mean_rel": -0.039,
+      "latency_p95_rel": 0.016,
+      "rps_rel": 0.129,
+      "error_abs": 0.0
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 3.087,
+       "measured": 2.4148066666666663
+      },
+      "latency_mean_ms": {
+       "predicted": 1.0,
+       "measured": 0.97176
+      },
+      "latency_ms": {
+       "predicted": 2.07,
+       "measured": 2.198176666666667
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.31,
+       "measured": 1.3830966666666666
+      },
+      "latency_mean_rel": 0.003,
+      "latency_p95_rel": -0.013,
+      "rps_rel": 0.278,
+      "error_abs": 0.0
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 73.533,
+       "measured": 64.69052333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 1.56,
+       "measured": 1.54665
+      },
+      "latency_ms": {
+       "predicted": 3.02,
+       "measured": 2.64653
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 9.36,
+       "measured": 11.168753333333333
+      },
+      "latency_mean_rel": 0.001,
+      "latency_p95_rel": 0.037,
+      "rps_rel": 0.137,
+      "error_abs": 0.0
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 1.4,
+     "latency_p95": 2.7,
+     "rps": 13.9
+    },
+    "max_error_rate_diff_points": 0.0,
+    "status_agreement": "8/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 22.196,
+    "throughput_per_s": 22.196,
+    "success_rate": 1.0,
+    "latency_mean_ms": 33.91,
+    "latency_ms": 116.08,
+    "by_service": {
+     "bank-authentication": {
+      "requests_per_s": 0.609,
+      "success_rate": 1.0
+     },
+     "bank-customer": {
+      "requests_per_s": 2.413,
+      "success_rate": 1.0
+     },
+     "bank-account": {
+      "requests_per_s": 10.576,
+      "success_rate": 1.0
+     },
+     "bank-transaction": {
+      "requests_per_s": 6.989,
+      "success_rate": 1.0
+     },
+     "bank-fraud": {
+      "requests_per_s": 1.391,
+      "success_rate": 1.0
+     },
+     "bank-database": {
+      "requests_per_s": 0.217,
+      "success_rate": 1.0
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V03",
+   "title": "Workload x3",
+   "changes": [
+    {
+     "type": "load_increase",
+     "factor": 3
+    }
+   ],
+   "workload_rps": 30,
+   "prediction_id": "ffa1eb7b-d3e6-4bb5-8e77-242fa9def80c",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 30.043,
+       "measured": 28.018516666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 1.72,
+       "measured": 1.96102
+      },
+      "latency_ms": {
+       "predicted": 4.17,
+       "measured": 5.476693333333333
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 3.82,
+       "measured": 5.706033333333334
+      },
+      "latency_mean_rel": -0.024,
+      "latency_p95_rel": -0.131,
+      "rps_rel": 0.072,
+      "error_abs": 0.0
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 8.13,
+       "measured": 6.41465
+      },
+      "latency_mean_ms": {
+       "predicted": 8.6,
+       "measured": 9.527746666666667
+      },
+      "latency_ms": {
+       "predicted": 16.67,
+       "measured": 15.31153
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 4.2,
+       "measured": 4.936183333333333
+      },
+      "latency_mean_rel": -0.093,
+      "latency_p95_rel": 0.089,
+      "rps_rel": 0.267,
+      "error_abs": 0.0
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 52.207,
+       "measured": 47.88426333333334
+      },
+      "latency_mean_ms": {
+       "predicted": 9.47,
+       "measured": 11.607706666666667
+      },
+      "latency_ms": {
+       "predicted": 19.67,
+       "measured": 25.846913333333337
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 25.42,
+       "measured": 35.50277666666667
+      },
+      "latency_mean_rel": -0.184,
+      "latency_p95_rel": -0.239,
+      "rps_rel": 0.09,
+      "error_abs": 0.0
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 10.13,
+       "measured": 9.05539
+      },
+      "latency_mean_ms": {
+       "predicted": 95.59,
+       "measured": 114.58456333333334
+      },
+      "latency_ms": {
+       "predicted": 159.95,
+       "measured": 194.76236666666668
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 26.12,
+       "measured": 36.77593
+      },
+      "latency_mean_rel": -0.166,
+      "latency_p95_rel": -0.179,
+      "rps_rel": 0.119,
+      "error_abs": 0.0
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 8.783,
+       "measured": 7.35552
+      },
+      "latency_mean_ms": {
+       "predicted": 13.11,
+       "measured": 15.006693333333335
+      },
+      "latency_ms": {
+       "predicted": 27.81,
+       "measured": 30.380613333333333
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 7.64,
+       "measured": 9.646943333333333
+      },
+      "latency_mean_rel": -0.126,
+      "latency_p95_rel": -0.085,
+      "rps_rel": 0.194,
+      "error_abs": 0.0
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 12.38,
+       "measured": 11.096386666666666
+      },
+      "latency_mean_ms": {
+       "predicted": 6.21,
+       "measured": 7.412436666666666
+      },
+      "latency_ms": {
+       "predicted": 11.07,
+       "measured": 10.998230000000001
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 4.98,
+       "measured": 7.158633333333333
+      },
+      "latency_mean_rel": -0.12,
+      "latency_p95_rel": 0.007,
+      "rps_rel": 0.116,
+      "error_abs": 0.0
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 4.565,
+       "measured": 3.652
+      },
+      "latency_mean_ms": {
+       "predicted": 0.97,
+       "measured": 1.0914
+      },
+      "latency_ms": {
+       "predicted": 2.05,
+       "measured": 2.3731866666666668
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.44,
+       "measured": 2.610043333333333
+      },
+      "latency_mean_rel": -0.012,
+      "latency_p95_rel": -0.032,
+      "rps_rel": 0.25,
+      "error_abs": 0.0
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 107.467,
+       "measured": 95.2364
+      },
+      "latency_mean_ms": {
+       "predicted": 1.6,
+       "measured": 1.7946966666666666
+      },
+      "latency_ms": {
+       "predicted": 3.18,
+       "measured": 3.6951166666666664
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 13.65,
+       "measured": 16.400343333333335
+      },
+      "latency_mean_rel": -0.019,
+      "latency_p95_rel": -0.052,
+      "rps_rel": 0.128,
+      "error_abs": 0.0
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 10.7,
+     "latency_p95": 8.7,
+     "rps": 12.3
+    },
+    "max_error_rate_diff_points": 0.0,
+    "status_agreement": "8/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 33.174,
+    "throughput_per_s": 33.174,
+    "success_rate": 1.0,
+    "latency_mean_ms": 35.18,
+    "latency_ms": 121.82,
+    "by_service": {
+     "bank-authentication": {
+      "requests_per_s": 0.902,
+      "success_rate": 1.0
+     },
+     "bank-customer": {
+      "requests_per_s": 3.565,
+      "success_rate": 1.0
+     },
+     "bank-account": {
+      "requests_per_s": 16.011,
+      "success_rate": 1.0
+     },
+     "bank-transaction": {
+      "requests_per_s": 10.13,
+      "success_rate": 1.0
+     },
+     "bank-fraud": {
+      "requests_per_s": 2.152,
+      "success_rate": 1.0
+     },
+     "bank-database": {
+      "requests_per_s": 0.413,
+      "success_rate": 1.0
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V04",
+   "title": "Database slowdown +150 ms",
+   "changes": [
+    {
+     "type": "database_slowdown",
+     "latency_ms": 150
+    }
+   ],
+   "workload_rps": 10,
+   "prediction_id": "4b7302f8-acdb-4722-8842-bb2b97fe7df3",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 9.87,
+       "measured": 9.94445
+      },
+      "latency_mean_ms": {
+       "predicted": 6.63,
+       "measured": 5.54891
+      },
+      "latency_ms": {
+       "predicted": 4.86,
+       "measured": 11.324116666666667
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.19,
+       "measured": 1.66088
+      },
+      "latency_mean_rel": 0.108,
+      "latency_p95_rel": -0.571,
+      "rps_rel": -0.007,
+      "error_abs": 0.0
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 2.554,
+       "measured": 2.287006666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 160.84,
+       "measured": 165.01006333333333
+      },
+      "latency_ms": {
+       "predicted": 187.51,
+       "measured": 201.04185333333334
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.3,
+       "measured": 1.9617333333333333
+      },
+      "latency_mean_rel": -0.025,
+      "latency_p95_rel": -0.067,
+      "rps_rel": 0.117,
+      "error_abs": 0.0
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 16.739,
+       "measured": 17.010953333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 159.65,
+       "measured": 166.38005333333334
+      },
+      "latency_ms": {
+       "predicted": 186.15,
+       "measured": 198.32292333333334
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 8.11,
+       "measured": 13.385296666666667
+      },
+      "latency_mean_rel": -0.04,
+      "latency_p95_rel": -0.061,
+      "rps_rel": -0.016,
+      "error_abs": 0.0
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 3.25,
+       "measured": 3.1518533333333334
+      },
+      "latency_mean_ms": {
+       "predicted": 1278.54,
+       "measured": 1324.9846666666667
+      },
+      "latency_ms": {
+       "predicted": 1500.34,
+       "measured": 2289.24714
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 8.75,
+       "measured": 13.63423
+      },
+      "latency_mean_rel": -0.035,
+      "latency_p95_rel": -0.345,
+      "rps_rel": 0.031,
+      "error_abs": 0.0
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 2.902,
+       "measured": 2.5703866666666664
+      },
+      "latency_mean_ms": {
+       "predicted": 239.16,
+       "measured": 251.57969
+      },
+      "latency_ms": {
+       "predicted": 348.02,
+       "measured": 477.72654
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 2.62,
+       "measured": 4.1898333333333335
+      },
+      "latency_mean_rel": -0.049,
+      "latency_p95_rel": -0.272,
+      "rps_rel": 0.129,
+      "error_abs": 0.0
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 4.0,
+       "measured": 3.8926466666666664
+      },
+      "latency_mean_ms": {
+       "predicted": 157.07,
+       "measured": 163.15688333333335
+      },
+      "latency_ms": {
+       "predicted": 182.96,
+       "measured": 197.03067000000001
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.61,
+       "measured": 2.517396666666667
+      },
+      "latency_mean_rel": -0.037,
+      "latency_p95_rel": -0.071,
+      "rps_rel": 0.028,
+      "error_abs": 0.0
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 1.424,
+       "measured": 1.2999666666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 1.01,
+       "measured": 1.06618
+      },
+      "latency_ms": {
+       "predicted": 2.01,
+       "measured": 2.3759366666666666
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.14,
+       "measured": 1.2268066666666668
+      },
+      "latency_mean_rel": -0.006,
+      "latency_p95_rel": -0.037,
+      "rps_rel": 0.095,
+      "error_abs": 0.0
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 34.663,
+       "measured": 33.65918
+      },
+      "latency_mean_ms": {
+       "predicted": 151.5,
+       "measured": 159.14641
+      },
+      "latency_ms": {
+       "predicted": 178.26,
+       "measured": 196.49342333333334
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 4.43,
+       "measured": 6.649299999999999
+      },
+      "latency_mean_rel": -0.048,
+      "latency_p95_rel": -0.093,
+      "rps_rel": 0.03,
+      "error_abs": 0.0
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 3.9,
+     "latency_p95": 8.2,
+     "rps": 3.0
+    },
+    "max_error_rate_diff_points": 0.0,
+    "status_agreement": "8/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 10.587,
+    "throughput_per_s": 10.587,
+    "success_rate": 1.0,
+    "latency_mean_ms": 498.28,
+    "latency_ms": 1437.59,
+    "by_service": {
+     "bank-authentication": {
+      "requests_per_s": 0.315,
+      "success_rate": 1.0
+     },
+     "bank-customer": {
+      "requests_per_s": 1.13,
+      "success_rate": 1.0
+     },
+     "bank-account": {
+      "requests_per_s": 5.087,
+      "success_rate": 1.0
+     },
+     "bank-transaction": {
+      "requests_per_s": 3.25,
+      "success_rate": 1.0
+     },
+     "bank-fraud": {
+      "requests_per_s": 0.685,
+      "success_rate": 1.0
+     },
+     "bank-database": {
+      "requests_per_s": 0.12,
+      "success_rate": 1.0
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V05",
+   "title": "Payment gateway latency +400 ms",
+   "changes": [
+    {
+     "type": "service_latency",
+     "service": "bank-payment",
+     "latency_ms": 400
+    }
+   ],
+   "workload_rps": 10,
+   "prediction_id": "45163a77-9dd6-4985-aeaf-434cd64dbf58",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 10.109,
+       "measured": 8.737036666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 1.6,
+       "measured": 1.7682533333333335
+      },
+      "latency_ms": {
+       "predicted": 3.68,
+       "measured": 7.424013333333334
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.24,
+       "measured": 2.037033333333333
+      },
+      "latency_mean_rel": -0.017,
+      "latency_p95_rel": -0.374,
+      "rps_rel": 0.157,
+      "error_abs": 0.0
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 2.63,
+       "measured": 1.7680566666666666
+      },
+      "latency_mean_ms": {
+       "predicted": 7.87,
+       "measured": 8.87916
+      },
+      "latency_ms": {
+       "predicted": 14.17,
+       "measured": 16.513746666666666
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.27,
+       "measured": 1.4272
+      },
+      "latency_mean_rel": -0.101,
+      "latency_p95_rel": -0.142,
+      "rps_rel": 0.488,
+      "error_abs": 0.0
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 16.826,
+       "measured": 14.710993333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 8.2,
+       "measured": 8.448546666666667
+      },
+      "latency_ms": {
+       "predicted": 15.68,
+       "measured": 15.33607
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 8.26,
+       "measured": 11.747593333333333
+      },
+      "latency_mean_rel": -0.025,
+      "latency_p95_rel": 0.022,
+      "rps_rel": 0.144,
+      "error_abs": 0.0
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 3.272,
+       "measured": 2.707396666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 427.8,
+       "measured": 361.53123666666664
+      },
+      "latency_ms": {
+       "predicted": 569.99,
+       "measured": 1039.14226
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 8.52,
+       "measured": 11.041563333333333
+      },
+      "latency_mean_rel": 0.183,
+      "latency_p95_rel": -0.451,
+      "rps_rel": 0.209,
+      "error_abs": 0.0
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 2.815,
+       "measured": 1.8740466666666669
+      },
+      "latency_mean_ms": {
+       "predicted": 412.24,
+       "measured": 420.4546966666667
+      },
+      "latency_ms": {
+       "predicted": 483.92,
+       "measured": 534.68186
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 2.44,
+       "measured": 3.7557133333333335
+      },
+      "latency_mean_rel": -0.02,
+      "latency_p95_rel": -0.095,
+      "rps_rel": 0.502,
+      "error_abs": 0.0
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 3.989,
+       "measured": 3.43703
+      },
+      "latency_mean_ms": {
+       "predicted": 6.15,
+       "measured": 6.615833333333333
+      },
+      "latency_ms": {
+       "predicted": 10.45,
+       "measured": 10.28664
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.64,
+       "measured": 2.106463333333333
+      },
+      "latency_mean_rel": -0.047,
+      "latency_p95_rel": 0.016,
+      "rps_rel": 0.161,
+      "error_abs": 0.0
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 1.5,
+       "measured": 0.91482
+      },
+      "latency_mean_ms": {
+       "predicted": 1.07,
+       "measured": 0.9971266666666666
+      },
+      "latency_ms": {
+       "predicted": 2.43,
+       "measured": 1.9287066666666666
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.16,
+       "measured": 0.6886533333333333
+      },
+      "latency_mean_rel": 0.007,
+      "latency_p95_rel": 0.05,
+      "rps_rel": 0.64,
+      "error_abs": 0.0
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 34.641,
+       "measured": 28.403736666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 1.52,
+       "measured": 1.4735466666666668
+      },
+      "latency_ms": {
+       "predicted": 2.97,
+       "measured": 2.4633933333333333
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 4.39,
+       "measured": 4.0451266666666665
+      },
+      "latency_mean_rel": 0.005,
+      "latency_p95_rel": 0.051,
+      "rps_rel": 0.22,
+      "error_abs": 0.0
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 2.5,
+     "latency_p95": 9.5,
+     "rps": 20.9
+    },
+    "max_error_rate_diff_points": 0.0,
+    "status_agreement": "8/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 10.609,
+    "throughput_per_s": 10.609,
+    "success_rate": 1.0,
+    "latency_mean_ms": 137.26,
+    "latency_ms": 536.46,
+    "by_service": {
+     "bank-authentication": {
+      "requests_per_s": 0.315,
+      "success_rate": 1.0
+     },
+     "bank-customer": {
+      "requests_per_s": 1.13,
+      "success_rate": 1.0
+     },
+     "bank-account": {
+      "requests_per_s": 5.087,
+      "success_rate": 1.0
+     },
+     "bank-transaction": {
+      "requests_per_s": 3.272,
+      "success_rate": 1.0
+     },
+     "bank-fraud": {
+      "requests_per_s": 0.685,
+      "success_rate": 1.0
+     },
+     "bank-database": {
+      "requests_per_s": 0.12,
+      "success_rate": 1.0
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V06",
+   "title": "Payment gateway crash",
+   "changes": [
+    {
+     "type": "service_failure",
+     "service": "bank-payment"
+    }
+   ],
+   "workload_rps": 10,
+   "prediction_id": "b843fc7c-f397-43e4-8b0f-1347e1fb6052",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 9.543,
+       "measured": 8.69629
+      },
+      "latency_mean_ms": {
+       "predicted": 1.64,
+       "measured": 1.7630833333333333
+      },
+      "latency_ms": {
+       "predicted": 3.9,
+       "measured": 7.34698
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.2,
+       "measured": 2.07176
+      },
+      "latency_mean_rel": -0.012,
+      "latency_p95_rel": -0.345,
+      "rps_rel": 0.097,
+      "error_abs": 0.0
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 1.13,
+       "measured": 0.9694433333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 8.11,
+       "measured": 10.923803333333334
+      },
+      "latency_ms": {
+       "predicted": 15.04,
+       "measured": 14.576983333333335
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.59,
+       "measured": 0.9721833333333334
+      },
+      "latency_mean_rel": -0.258,
+      "latency_p95_rel": 0.032,
+      "rps_rel": 0.166,
+      "error_abs": 0.0
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 17.065,
+       "measured": 14.644736666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 8.09,
+       "measured": 8.519973333333333
+      },
+      "latency_ms": {
+       "predicted": 15.35,
+       "measured": 16.50792
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 8.24,
+       "measured": 11.065026666666666
+      },
+      "latency_mean_rel": -0.043,
+      "latency_p95_rel": -0.07,
+      "rps_rel": 0.165,
+      "error_abs": 0.0
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "failed",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 3.293,
+       "measured": 2.82228
+      },
+      "latency_mean_ms": {
+       "predicted": 106.77,
+       "measured": 112.22352666666667
+      },
+      "latency_ms": {
+       "predicted": 553.58,
+       "measured": 564.2277766666666
+      },
+      "error_rate": {
+       "predicted": 0.8713,
+       "measured": 0.4351966666666666
+      },
+      "cpu_pct": {
+       "predicted": 8.41,
+       "measured": 11.47588
+      },
+      "latency_mean_rel": -0.049,
+      "latency_p95_rel": -0.019,
+      "rps_rel": 0.167,
+      "error_abs": 0.4361
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "failed",
+       "measured": "failed"
+      },
+      "rps": {
+       "predicted": 0.0,
+       "measured": null
+      },
+      "latency_mean_ms": {
+       "predicted": null,
+       "measured": null
+      },
+      "latency_ms": {
+       "predicted": null,
+       "measured": null
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": null
+      },
+      "cpu_pct": {
+       "predicted": 0.0,
+       "measured": null
+      },
+      "latency_mean_rel": null,
+      "latency_p95_rel": null,
+      "rps_rel": null,
+      "error_abs": null
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 4.011,
+       "measured": 3.56666
+      },
+      "latency_mean_ms": {
+       "predicted": 6.13,
+       "measured": 6.511003333333334
+      },
+      "latency_ms": {
+       "predicted": 10.86,
+       "measured": 9.985516666666665
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.61,
+       "measured": 2.11226
+      },
+      "latency_mean_rel": -0.038,
+      "latency_p95_rel": 0.087,
+      "rps_rel": 0.125,
+      "error_abs": 0.0
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "latency_mean_ms": {
+       "predicted": null,
+       "measured": null
+      },
+      "latency_ms": {
+       "predicted": null,
+       "measured": null
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": null
+      },
+      "cpu_pct": {
+       "predicted": 0.0,
+       "measured": 0.10416333333333334
+      },
+      "latency_mean_rel": null,
+      "latency_p95_rel": null,
+      "rps_rel": null,
+      "error_abs": null
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 23.522,
+       "measured": 25.233459999999997
+      },
+      "latency_mean_ms": {
+       "predicted": 1.49,
+       "measured": 1.48471
+      },
+      "latency_ms": {
+       "predicted": 2.83,
+       "measured": 2.5675233333333334
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 2.98,
+       "measured": 4.317153333333334
+      },
+      "latency_mean_rel": 0.001,
+      "latency_p95_rel": 0.026,
+      "rps_rel": -0.068,
+      "error_abs": 0.0
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 3.8,
+     "latency_p95": 7.0,
+     "rps": 12.5
+    },
+    "max_error_rate_diff_points": 43.6,
+    "status_agreement": "7/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 10.63,
+    "throughput_per_s": 7.761,
+    "success_rate": 0.7301,
+    "latency_mean_ms": 38.32,
+    "latency_ms": 92.95,
+    "by_service": {
+     "bank-authentication": {
+      "requests_per_s": 0.315,
+      "success_rate": 1.0
+     },
+     "bank-customer": {
+      "requests_per_s": 1.13,
+      "success_rate": 1.0
+     },
+     "bank-account": {
+      "requests_per_s": 5.087,
+      "success_rate": 1.0
+     },
+     "bank-transaction": {
+      "requests_per_s": 3.293,
+      "success_rate": 0.1287
+     },
+     "bank-fraud": {
+      "requests_per_s": 0.685,
+      "success_rate": 1.0
+     },
+     "bank-database": {
+      "requests_per_s": 0.12,
+      "success_rate": 1.0
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V07",
+   "title": "CPU overload of the transaction service (80 %)",
+   "changes": [
+    {
+     "type": "cpu_overload",
+     "service": "bank-transaction",
+     "magnitude": 0.8
+    }
+   ],
+   "workload_rps": 10,
+   "prediction_id": "3884033f-3a1d-4d7a-bec1-985d7fdd893d",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 9.739,
+       "measured": 6.98879
+      },
+      "latency_mean_ms": {
+       "predicted": 1.66,
+       "measured": 19.5114
+      },
+      "latency_ms": {
+       "predicted": 4.04,
+       "measured": 90.77221666666667
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.23,
+       "measured": 1.99075
+      },
+      "latency_mean_rel": -0.915,
+      "latency_p95_rel": -0.955,
+      "rps_rel": 0.394,
+      "error_abs": 0.0
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 2.533,
+       "measured": 0.9258866666666666
+      },
+      "latency_mean_ms": {
+       "predicted": 8.12,
+       "measured": 11.2707
+      },
+      "latency_ms": {
+       "predicted": 17.87,
+       "measured": 15.397726666666667
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.27,
+       "measured": 1.0011233333333334
+      },
+      "latency_mean_rel": -0.28,
+      "latency_p95_rel": 0.161,
+      "rps_rel": 1.736,
+      "error_abs": 0.0
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 16.848,
+       "measured": 5.374086666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 8.15,
+       "measured": 11.71469
+      },
+      "latency_ms": {
+       "predicted": 15.17,
+       "measured": 18.775266666666667
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 8.17,
+       "measured": 6.302076666666666
+      },
+      "latency_mean_rel": -0.304,
+      "latency_p95_rel": -0.192,
+      "rps_rel": 2.135,
+      "error_abs": 0.0
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "warning",
+       "measured": "unknown"
+      },
+      "rps": {
+       "predicted": 3.25,
+       "measured": 1.8846923076923079
+      },
+      "latency_mean_ms": {
+       "predicted": 1320.65,
+       "measured": 760.1541090909091
+      },
+      "latency_ms": {
+       "predicted": 1551.01,
+       "measured": 3060.625
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 1.0
+      },
+      "cpu_pct": {
+       "predicted": 97.83,
+       "measured": 73.72842307692308
+      },
+      "latency_mean_rel": 0.737,
+      "latency_p95_rel": -0.493,
+      "rps_rel": 0.724,
+      "error_abs": -1.0
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 2.826,
+       "measured": 0.014163333333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 12.54,
+       "measured": 8.6495
+      },
+      "latency_ms": {
+       "predicted": 26.27,
+       "measured": 9.75
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 2.46,
+       "measured": 1.6319466666666667
+      },
+      "latency_mean_rel": 0.389,
+      "latency_p95_rel": 1.652,
+      "rps_rel": 198.529,
+      "error_abs": 0.0
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 3.957,
+       "measured": 0.7518466666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 5.93,
+       "measured": 14.696343333333335
+      },
+      "latency_ms": {
+       "predicted": 10.07,
+       "measured": 75.73333333333333
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 1.57,
+       "measured": 0.5786966666666667
+      },
+      "latency_mean_rel": -0.596,
+      "latency_p95_rel": -0.867,
+      "rps_rel": 4.263,
+      "error_abs": 0.0
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 1.402,
+       "measured": 0.0
+      },
+      "latency_mean_ms": {
+       "predicted": 1.06,
+       "measured": null
+      },
+      "latency_ms": {
+       "predicted": 2.27,
+       "measured": null
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": null
+      },
+      "cpu_pct": {
+       "predicted": 0.15,
+       "measured": 0.08680333333333333
+      },
+      "latency_mean_rel": null,
+      "latency_p95_rel": null,
+      "rps_rel": null,
+      "error_abs": null
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 34.576,
+       "measured": 7.69255
+      },
+      "latency_mean_ms": {
+       "predicted": 1.52,
+       "measured": 4.507323333333333
+      },
+      "latency_ms": {
+       "predicted": 2.9,
+       "measured": 5.617013333333333
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 4.43,
+       "measured": 1.2441966666666666
+      },
+      "latency_mean_rel": -0.299,
+      "latency_p95_rel": -0.272,
+      "rps_rel": 3.495,
+      "error_abs": 0.0
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 52.0,
+     "latency_p95": 38.2,
+     "rps": 142.9
+    },
+    "max_error_rate_diff_points": 100.0,
+    "status_agreement": "7/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 10.587,
+    "throughput_per_s": 10.587,
+    "success_rate": 1.0,
+    "latency_mean_ms": 410.65,
+    "latency_ms": 1442.28,
+    "by_service": {
+     "bank-authentication": {
+      "requests_per_s": 0.315,
+      "success_rate": 1.0
+     },
+     "bank-customer": {
+      "requests_per_s": 1.13,
+      "success_rate": 1.0
+     },
+     "bank-account": {
+      "requests_per_s": 5.087,
+      "success_rate": 1.0
+     },
+     "bank-transaction": {
+      "requests_per_s": 3.25,
+      "success_rate": 1.0
+     },
+     "bank-fraud": {
+      "requests_per_s": 0.685,
+      "success_rate": 1.0
+     },
+     "bank-database": {
+      "requests_per_s": 0.12,
+      "success_rate": 1.0
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V08",
+   "title": "Memory exhaustion of the account service",
+   "changes": [
+    {
+     "type": "memory_exhaustion",
+     "service": "bank-account",
+     "magnitude": 1.0
+    }
+   ],
+   "workload_rps": 10,
+   "prediction_id": "b365ad8b-c099-4d8e-949d-0cc7f846c4c6",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 3.674,
+       "measured": 3.9888833333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 1.36,
+       "measured": 2.3539533333333336
+      },
+      "latency_ms": {
+       "predicted": 2.53,
+       "measured": 14.17521
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.45,
+       "measured": 1.1574166666666668
+      },
+      "latency_mean_rel": -0.099,
+      "latency_p95_rel": -0.822,
+      "rps_rel": -0.079,
+      "error_abs": 0.0
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 0.989,
+       "measured": 0.9532333333333334
+      },
+      "latency_mean_ms": {
+       "predicted": 7.89,
+       "measured": 10.582416666666665
+      },
+      "latency_ms": {
+       "predicted": 14.47,
+       "measured": 15.478233333333332
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.52,
+       "measured": 1.0995466666666667
+      },
+      "latency_mean_rel": -0.254,
+      "latency_p95_rel": -0.065,
+      "rps_rel": 0.038,
+      "error_abs": 0.0
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "failed",
+       "measured": "failed"
+      },
+      "rps": {
+       "predicted": 5.739,
+       "measured": 4.74817
+      },
+      "latency_mean_ms": {
+       "predicted": 0.2,
+       "measured": 0.21657666666666667
+      },
+      "latency_ms": {
+       "predicted": 0.2,
+       "measured": 0.95
+      },
+      "error_rate": {
+       "predicted": 1.0,
+       "measured": 1.0
+      },
+      "cpu_pct": {
+       "predicted": 0.0,
+       "measured": 1.8518466666666666
+      },
+      "latency_mean_rel": -0.002,
+      "latency_p95_rel": -0.075,
+      "rps_rel": 0.209,
+      "error_abs": 0.0
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "failed",
+       "measured": "failed"
+      },
+      "rps": {
+       "predicted": 3.087,
+       "measured": 2.7370533333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 31.51,
+       "measured": 16.38895
+      },
+      "latency_ms": {
+       "predicted": 52.92,
+       "measured": 30.107603333333333
+      },
+      "error_rate": {
+       "predicted": 1.0,
+       "measured": 1.0
+      },
+      "cpu_pct": {
+       "predicted": 8.36,
+       "measured": 4.866923333333333
+      },
+      "latency_mean_rel": 0.923,
+      "latency_p95_rel": 0.758,
+      "rps_rel": 0.128,
+      "error_abs": 0.0
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 0.0,
+       "measured": 1.01851
+      },
+      "latency_mean_ms": {
+       "predicted": null,
+       "measured": 6.192896666666667
+      },
+      "latency_ms": {
+       "predicted": null,
+       "measured": 9.75
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.0,
+       "measured": 2.09489
+      },
+      "latency_mean_rel": null,
+      "latency_p95_rel": null,
+      "rps_rel": -1.0,
+      "error_abs": 0.0
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 0.63,
+       "measured": 0.7999933333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 6.22,
+       "measured": 6.220619999999999
+      },
+      "latency_ms": {
+       "predicted": 11.15,
+       "measured": 9.75
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.28,
+       "measured": 0.42822666666666664
+      },
+      "latency_mean_rel": -0.0,
+      "latency_p95_rel": 0.14,
+      "rps_rel": -0.212,
+      "error_abs": 0.0
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "latency_mean_ms": {
+       "predicted": null,
+       "measured": null
+      },
+      "latency_ms": {
+       "predicted": null,
+       "measured": null
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": null
+      },
+      "cpu_pct": {
+       "predicted": 0.0,
+       "measured": 0.028933333333333332
+      },
+      "latency_mean_rel": null,
+      "latency_p95_rel": null,
+      "rps_rel": null,
+      "error_abs": null
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 2.75,
+       "measured": 5.822419999999999
+      },
+      "latency_mean_ms": {
+       "predicted": 1.49,
+       "measured": 1.40221
+      },
+      "latency_ms": {
+       "predicted": 2.75,
+       "measured": 2.43527
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.38,
+       "measured": 1.0706633333333333
+      },
+      "latency_mean_rel": 0.009,
+      "latency_p95_rel": 0.031,
+      "rps_rel": -0.528,
+      "error_abs": 0.0
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 5.4,
+     "latency_p95": 41.6,
+     "rps": 20.9
+    },
+    "max_error_rate_diff_points": 0.0,
+    "status_agreement": "8/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 11.174,
+    "throughput_per_s": 2.641,
+    "success_rate": 0.2364,
+    "latency_mean_ms": 9.99,
+    "latency_ms": 44.55,
+    "by_service": {
+     "bank-customer": {
+      "requests_per_s": 0.989,
+      "success_rate": 1.0
+     },
+     "bank-account": {
+      "requests_per_s": 5.446,
+      "success_rate": 0.0
+     },
+     "bank-transaction": {
+      "requests_per_s": 3.087,
+      "success_rate": 0.0
+     },
+     "bank-fraud": {
+      "requests_per_s": 0.63,
+      "success_rate": 1.0
+     },
+     "bank-database": {
+      "requests_per_s": 1.022,
+      "success_rate": 1.0
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V09",
+   "title": "Resource allocation: 2 database worker slots, database +100 ms",
+   "changes": [
+    {
+     "type": "resource_change",
+     "service": "bank-database",
+     "slots": 2,
+     "queue_limit": 96
+    },
+    {
+     "type": "database_slowdown",
+     "latency_ms": 100
+    }
+   ],
+   "workload_rps": 10,
+   "prediction_id": "f161cb2d-875d-4fc4-8dbb-978c65ea5510",
+   "comparison": {
+    "services": {
+     "bank-authentication": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 8.152,
+       "measured": 9.325653333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 6.44,
+       "measured": 16.050353333333334
+      },
+      "latency_ms": {
+       "predicted": 2.53,
+       "measured": 14.898313333333334
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0010033333333333333
+      },
+      "cpu_pct": {
+       "predicted": 1.0,
+       "measured": 1.5451366666666668
+      },
+      "latency_mean_rel": -0.599,
+      "latency_p95_rel": -0.83,
+      "rps_rel": -0.126,
+      "error_abs": -0.001
+     },
+     "bank-customer": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 1.304,
+       "measured": 1.3460966666666667
+      },
+      "latency_mean_ms": {
+       "predicted": 631.16,
+       "measured": 688.7377466666666
+      },
+      "latency_ms": {
+       "predicted": 1010.12,
+       "measured": 1357.6309466666667
+      },
+      "error_rate": {
+       "predicted": 0.1833,
+       "measured": 0.2442666666666667
+      },
+      "cpu_pct": {
+       "predicted": 0.71,
+       "measured": 1.5574166666666664
+      },
+      "latency_mean_rel": -0.084,
+      "latency_p95_rel": -0.256,
+      "rps_rel": -0.031,
+      "error_abs": -0.061
+     },
+     "bank-account": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 12.141,
+       "measured": 10.499883333333335
+      },
+      "latency_mean_ms": {
+       "predicted": 613.52,
+       "measured": 644.83512
+      },
+      "latency_ms": {
+       "predicted": 1007.78,
+       "measured": 1357.37797
+      },
+      "error_rate": {
+       "predicted": 0.2498,
+       "measured": 0.32736333333333334
+      },
+      "cpu_pct": {
+       "predicted": 6.1,
+       "measured": 9.126033333333334
+      },
+      "latency_mean_rel": -0.049,
+      "latency_p95_rel": -0.258,
+      "rps_rel": 0.156,
+      "error_abs": -0.0776
+     },
+     "bank-transaction": {
+      "status": {
+       "predicted": "failed",
+       "measured": "failed"
+      },
+      "rps": {
+       "predicted": 3.087,
+       "measured": 2.9110533333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 2264.04,
+       "measured": 2770.4583666666667
+      },
+      "latency_ms": {
+       "predicted": 5711.4,
+       "measured": 7063.85101
+      },
+      "error_rate": {
+       "predicted": 0.8415,
+       "measured": 0.7676733333333333
+      },
+      "cpu_pct": {
+       "predicted": 8.42,
+       "measured": 8.379443333333333
+      },
+      "latency_mean_rel": -0.183,
+      "latency_p95_rel": -0.191,
+      "rps_rel": 0.06,
+      "error_abs": 0.0738
+     },
+     "bank-payment": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 0.859,
+       "measured": 1.2690766666666666
+      },
+      "latency_mean_ms": {
+       "predicted": 931.52,
+       "measured": 808.1791099999999
+      },
+      "latency_ms": {
+       "predicted": 1882.24,
+       "measured": 1707.2222199999999
+      },
+      "error_rate": {
+       "predicted": 0.2405,
+       "measured": 0.24402
+      },
+      "cpu_pct": {
+       "predicted": 0.66,
+       "measured": 2.7141433333333334
+      },
+      "latency_mean_rel": 0.153,
+      "latency_p95_rel": 0.103,
+      "rps_rel": -0.323,
+      "error_abs": -0.0035
+     },
+     "bank-fraud": {
+      "status": {
+       "predicted": "warning",
+       "measured": "warning"
+      },
+      "rps": {
+       "predicted": 1.728,
+       "measured": 1.8162466666666668
+      },
+      "latency_mean_ms": {
+       "predicted": 649.02,
+       "measured": 682.09038
+      },
+      "latency_ms": {
+       "predicted": 1004.7,
+       "measured": 1341.4216266666667
+      },
+      "error_rate": {
+       "predicted": 0.1635,
+       "measured": 0.24131333333333332
+      },
+      "cpu_pct": {
+       "predicted": 0.8,
+       "measured": 1.3541666666666667
+      },
+      "latency_mean_rel": -0.048,
+      "latency_p95_rel": -0.251,
+      "rps_rel": -0.049,
+      "error_abs": -0.0778
+     },
+     "bank-notification": {
+      "status": {
+       "predicted": "healthy",
+       "measured": "healthy"
+      },
+      "rps": {
+       "predicted": 0.337,
+       "measured": 0.14073
+      },
+      "latency_mean_ms": {
+       "predicted": 0.84,
+       "measured": 1.000492
+      },
+      "latency_ms": {
+       "predicted": 2.04,
+       "measured": 1.631
+      },
+      "error_rate": {
+       "predicted": 0.0,
+       "measured": 0.0
+      },
+      "cpu_pct": {
+       "predicted": 0.03,
+       "measured": 0.26041333333333333
+      },
+      "latency_mean_rel": -0.016,
+      "latency_p95_rel": 0.041,
+      "rps_rel": 1.395,
+      "error_abs": 0.0
+     },
+     "bank-database": {
+      "status": {
+       "predicted": "overloaded",
+       "measured": "overloaded"
+      },
+      "rps": {
+       "predicted": 18.174,
+       "measured": 17.99638333333333
+      },
+      "latency_mean_ms": {
+       "predicted": 649.98,
+       "measured": 700.9960966666666
+      },
+      "latency_ms": {
+       "predicted": 1065.16,
+       "measured": 1358.27921
+      },
+      "error_rate": {
+       "predicted": 0.0341,
+       "measured": 0.04811666666666667
+      },
+      "cpu_pct": {
+       "predicted": 2.41,
+       "measured": 3.3333066666666666
+      },
+      "latency_mean_rel": -0.073,
+      "latency_p95_rel": -0.216,
+      "rps_rel": 0.01,
+      "error_abs": -0.014
+     }
+    },
+    "median_abs_error_pct": {
+     "latency_mean": 8.4,
+     "latency_p95": 25.1,
+     "rps": 6.0
+    },
+    "max_error_rate_diff_points": 7.8,
+    "status_agreement": "8/8"
+   },
+   "predicted_entry": {
+    "requests_per_s": 11.174,
+    "throughput_per_s": 6.63,
+    "success_rate": 0.5934,
+    "latency_mean_ms": 1028.97,
+    "latency_ms": 4577.4,
+    "by_service": {
+     "bank-customer": {
+      "requests_per_s": 0.989,
+      "success_rate": 0.8242
+     },
+     "bank-account": {
+      "requests_per_s": 5.446,
+      "success_rate": 0.6986
+     },
+     "bank-transaction": {
+      "requests_per_s": 3.087,
+      "success_rate": 0.1585
+     },
+     "bank-fraud": {
+      "requests_per_s": 0.63,
+      "success_rate": 0.8276
+     },
+     "bank-database": {
+      "requests_per_s": 1.022,
+      "success_rate": 0.9787
+     }
+    },
+    "timeline": null
+   }
+  },
+  {
+   "code": "V10",
+   "title": "Recovery: account service down for 25 s",
+   "changes": "account down 20 s - 45 s",
+   "recovered_after_s": {
+    "predicted": 15,
+    "measured": 19.1,
+    "note": "both as 10 s windows, as the twin measures"
+   },
+   "transaction_errors_while_down": {
+    "predicted": 1.0,
+    "measured": 1.0
+   },
+   "measured_samples": [
+    [
+     0.0,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     2.0,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     4.0,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     6.0,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     8.0,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     10.0,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     12.0,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     14.0,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     16.1,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     18.1,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     20.9,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     22.9,
+     "failed",
+     0.0,
+     "healthy"
+    ],
+    [
+     24.9,
+     "failed",
+     0.3077,
+     "warning"
+    ],
+    [
+     26.9,
+     "failed",
+     0.5357,
+     "warning"
+    ],
+    [
+     29.0,
+     "failed",
+     0.875,
+     "failed"
+    ],
+    [
+     31.0,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     33.0,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     35.0,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     37.0,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     39.0,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     41.0,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     43.0,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     45.0,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     52.1,
+     "failed",
+     1.0,
+     "failed"
+    ],
+    [
+     54.1,
+     "recovering",
+     1.0,
+     "failed"
+    ],
+    [
+     56.1,
+     "recovering",
+     0.8462,
+     "failed"
+    ],
+    [
+     58.1,
+     "recovering",
+     0.6296,
+     "failed"
+    ],
+    [
+     60.1,
+     "recovering",
+     0.4074,
+     "recovering"
+    ],
+    [
+     62.1,
+     "healthy",
+     0.1429,
+     "recovering"
+    ],
+    [
+     64.1,
+     "healthy",
+     0.0,
+     "recovering"
+    ],
+    [
+     66.1,
+     "healthy",
+     0.0,
+     "recovering"
+    ],
+    [
+     68.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     70.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     72.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     74.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     76.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     78.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     80.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     82.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     84.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     86.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     88.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     90.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     92.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     94.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     96.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     98.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     100.2,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     102.3,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     104.3,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     106.3,
+     "healthy",
+     0.0,
+     "healthy"
+    ],
+    [
+     108.3,
+     "healthy",
+     0.0,
+     "healthy"
+    ]
+   ],
+   "prediction_id": "11e4f9ef-603d-4c2e-a26b-383490e09803"
+  }
+ ]
+}

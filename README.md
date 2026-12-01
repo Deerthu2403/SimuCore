@@ -23,7 +23,7 @@ every recommendation.
 | Dependency-aware failure propagation | `backend/app/digital_twin/propagation.py` | 1 / 7 | ✅ weighted BFS on the live twin's graph, 3D path, simulation, events judged against measurements ([doc 13](docs/13-failure-propagation.md)) |
 | Explainable recommendations | `backend/app/explain`, `recommendation` | 1 / 5 | ✅ propagation explanations; rest in P5 |
 | AI anomaly & failure prediction | `intelligence` | 3 / 6 | ✅ Isolation Forest and XGBoost, validated on the running bank ([doc 12](docs/12-ai-module.md)) |
-| What-if simulation (SimPy) | `backend/app/simulation/whatif.py` | 4 | 📐 contract defined |
+| What-if simulation (SimPy) | `backend/app/whatif` | 4 / 8 | ✅ discrete-event model on a calibrated virtual copy, ten scenarios, 3D what-if mode, validated against controlled experiments ([doc 14](docs/14-whatif-simulation.md)) |
 | Resource optimisation (NSGA-II) | `backend/app/optimization` | 5 | 📐 contract defined |
 | Self-calibration | `backend/app/calibration` | 5 | 📐 contract defined |
 
@@ -76,6 +76,7 @@ SimuCore/
 11. [Interactive 3D interface](docs/11-3d-interface.md)
 12. [Anomaly detection and failure prediction](docs/12-ai-module.md)
 13. [Failure propagation analysis](docs/13-failure-propagation.md)
+14. [What-if simulation](docs/14-whatif-simulation.md)
 
 ## Getting started (local, Windows PowerShell)
 
@@ -171,3 +172,4 @@ Latest stack results: [infra/results/stack.md](infra/results/stack.md).
 
 AI module (training, recordings, live check): see [doc 12](docs/12-ai-module.md).
 Failure propagation (live check on the real bank): see [doc 13](docs/13-failure-propagation.md).
+What-if simulation (validation against controlled experiments): see [doc 14](docs/14-whatif-simulation.md).

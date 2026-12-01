@@ -18,7 +18,7 @@ from app.adapters import (
     SimulatedAdapter,
     TelemetryAdapter,
 )
-from app.api import v2
+from app.api import v2, whatif
 from app.api.v1 import api_router
 from app.api.v1.ws import router as ws_router
 from app.core.config import Settings, get_settings
@@ -103,6 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ws_router)
     app.include_router(v2.router)
     app.include_router(v2.ws_router)
+    app.include_router(whatif.router)
     app.state.settings = settings
     app.mount("/metrics", make_asgi_app())
     return app

@@ -1,7 +1,7 @@
 {
- "run_at": "2026-11-28T04:28:11Z",
- "passed": 39,
- "total": 39,
+ "run_at": "2026-12-01T11:59:01Z",
+ "passed": 42,
+ "total": 42,
  "results": [
   {
    "code": "U01",
@@ -56,7 +56,7 @@
    "passed": true,
    "error": null,
    "measured": {
-    "label": "Account Management CPU 9.72 % · RAM 17.9 % · p95 20.8 ms · 10 req/s",
+    "label": "Account Management CPU 8.33 % · RAM 18 % · p95 17.7 ms · 9.78 req/s",
     "of": "Account Management Service"
    },
    "seconds": 1
@@ -74,7 +74,7 @@
      71.9
     ]
    },
-   "seconds": 8
+   "seconds": 7
   },
   {
    "code": "U06",
@@ -122,7 +122,7 @@
    "measured": {
     "second_hit": "gw-external"
    },
-   "seconds": 6
+   "seconds": 7
   },
   {
    "code": "U09",
@@ -134,7 +134,7 @@
     "store-bank": 2,
     "net-bank": 9
    },
-   "seconds": 16
+   "seconds": 15
   },
   {
    "code": "U10",
@@ -166,7 +166,7 @@
    "measured": {
     "link": "lb-clients->bank-account"
    },
-   "seconds": 1
+   "seconds": 2
   },
   {
    "code": "U12",
@@ -176,20 +176,20 @@
    "measured": {
     "different_values": 10,
     "lag_ms": [
+     18,
      14,
-     12,
-     8,
-     9,
-     16,
      17,
-     15,
      11,
-     17,
-     13
+     14,
+     16,
+     18,
+     14,
+     16,
+     16
     ],
     "curves": 8
    },
-   "seconds": 28
+   "seconds": 30
   },
   {
    "code": "U13",
@@ -198,7 +198,7 @@
    "error": null,
    "measured": {
     "low": {
-     "flow": 0.28,
+     "flow": 0.27,
      "speed": 0.18
     },
     "high": {
@@ -206,7 +206,7 @@
      "speed": 0.29
     }
    },
-   "seconds": 41
+   "seconds": 40
   },
   {
    "code": "U14",
@@ -214,10 +214,10 @@
    "passed": true,
    "error": null,
    "measured": {
-    "crash_to_scene_s": 1.5,
-    "twin_to_scene_ms": 0,
-    "fully_red_ms": 654,
-    "healthy_again_s": 8.7
+    "crash_to_scene_s": 1.4,
+    "twin_to_scene_ms": 31,
+    "fully_red_ms": 646,
+    "healthy_again_s": 8.6
    },
    "seconds": 32
   },
@@ -227,9 +227,9 @@
    "passed": true,
    "error": null,
    "measured": {
-    "seen_after_s": 6.9
+    "seen_after_s": 26.8
    },
-   "seconds": 38
+   "seconds": 52
   },
   {
    "code": "U16",
@@ -237,7 +237,7 @@
    "passed": true,
    "error": null,
    "measured": {
-    "seen_after_s": 2.5
+    "seen_after_s": 2.6
    },
    "seconds": 9
   },
@@ -247,9 +247,9 @@
    "passed": true,
    "error": null,
    "measured": {
-    "seen_after_s": 4.5
+    "seen_after_s": 5
    },
-   "seconds": 35
+   "seconds": 33
   },
   {
    "code": "U18",
@@ -265,7 +265,7 @@
    "error": null,
    "measured": {
     "said_after_s": 0,
-    "live_again_s": 2.1
+    "live_again_s": 2.4
    },
    "seconds": 5
   },
@@ -275,10 +275,10 @@
    "passed": true,
    "error": null,
    "measured": {
-    "said_after_s": 7.5,
-    "live_again_s": 7.6
+    "said_after_s": 7.4,
+    "live_again_s": 3.8
    },
-   "seconds": 18
+   "seconds": 15
   },
   {
    "code": "U21",
@@ -286,7 +286,7 @@
    "passed": true,
    "error": null,
    "measured": {
-    "events": 150
+    "events": 136
    },
    "seconds": 4
   },
@@ -299,7 +299,7 @@
     "silence_noticed_s": 11.9,
     "connections": 3
    },
-   "seconds": 21
+   "seconds": 17
   },
   {
    "code": "U23",
@@ -314,14 +314,14 @@
     "768x1024: scene 768x826",
     "390x844: scene 390x646"
    ],
-   "seconds": 22
+   "seconds": 21
   },
   {
    "code": "U24",
    "title": "Reduced motion: no travelling lights, no flights, all information remains",
    "passed": true,
    "error": null,
-   "seconds": 2
+   "seconds": 3
   },
   {
    "code": "U25",
@@ -335,7 +335,7 @@
    "title": "No 3D graphics: the panels still work and say what is missing",
    "passed": true,
    "error": null,
-   "seconds": 1
+   "seconds": 2
   },
   {
    "code": "U27",
@@ -354,8 +354,8 @@
     },
     "300": {
      "links": 700,
-     "fps": 122,
-     "frame_ms_p95": 12.4,
+     "fps": 126,
+     "frame_ms_p95": 10.5,
      "draw_ms_median": 0.8,
      "draw_calls": 39,
      "triangles": 242180,
@@ -363,16 +363,16 @@
     },
     "1000": {
      "links": 2349,
-     "fps": 85,
-     "frame_ms_p95": 18.5,
+     "fps": 83,
+     "frame_ms_p95": 19.8,
      "draw_ms_median": 0.9,
      "draw_calls": 39,
      "triangles": 805010,
      "detail_level": 0,
-     "pick_ms": 9
+     "pick_ms": 5
     }
    },
-   "seconds": 76
+   "seconds": 77
   },
   {
    "code": "U28",
@@ -381,21 +381,21 @@
    "error": null,
    "measured": {
     "after_20": {
-     "mb": 10.2,
-     "nodes": 826,
-     "listeners": 248,
+     "mb": 10.1,
+     "nodes": 833,
+     "listeners": 250,
      "geometries": 35,
      "textures": 18
     },
     "after_80": {
      "mb": 11.1,
-     "nodes": 826,
-     "listeners": 248,
+     "nodes": 833,
+     "listeners": 250,
      "geometries": 35,
      "textures": 18
     }
    },
-   "seconds": 26
+   "seconds": 27
   },
   {
    "code": "U29",
@@ -406,7 +406,7 @@
     "in_containers": 16,
     "as_processes": 17
    },
-   "seconds": 103
+   "seconds": 102
   },
   {
    "code": "U30",
@@ -419,14 +419,14 @@
      "localhost:8080"
     ]
    },
-   "seconds": 10
+   "seconds": 6
   },
   {
    "code": "U31",
    "title": "Hostile text in the data is shown as text, never run",
    "passed": true,
    "error": null,
-   "seconds": 4
+   "seconds": 3
   },
   {
    "code": "U32",
@@ -434,9 +434,9 @@
    "passed": true,
    "error": null,
    "measured": {
-    "statuses_compared": 7353,
+    "statuses_compared": 7638,
     "differences": 0,
-    "skipped_between_versions": 7
+    "skipped_between_versions": 1
    },
    "seconds": 74
   },
@@ -446,9 +446,9 @@
    "passed": true,
    "error": null,
    "measured": {
-    "seen_after_s": 4.6
+    "seen_after_s": 6.9
    },
-   "seconds": 75
+   "seconds": 80
   },
   {
    "code": "U34",
@@ -456,13 +456,13 @@
    "passed": true,
    "error": null,
    "measured": {
-    "warned_after_s": 39.7,
-    "failed_after_s": 139.6,
+    "warned_after_s": 39.2,
+    "failed_after_s": 139.1,
     "lead_s": 99.9,
     "status_when_warned": "healthy",
-    "message": "Transaction Processing Service: failure predicted48 % within 2 min, mainly: memory trend of a service it depends on | Ac"
+    "message": "Account Management Service: failure predicted48 % within 2 min, mainly: time until memory runs out at this rate"
    },
-   "seconds": 158
+   "seconds": 154
   },
   {
    "code": "U35",
@@ -481,10 +481,10 @@
    "passed": true,
    "error": null,
    "measured": {
-    "said_after_s": 9.6,
-    "back_after_s": 3.9
+    "said_after_s": 9.4,
+    "back_after_s": 5.6
    },
-   "seconds": 16
+   "seconds": 17
   },
   {
    "code": "U37",
@@ -492,13 +492,13 @@
    "passed": true,
    "error": null,
    "measured": {
-    "marked_after_s": 1.7,
+    "marked_after_s": 2,
     "teal_pixels": [
-     6,
-     363
+     7,
+     311
     ],
-    "gone_after_s": 3.1,
-    "judged_after_s": 50.5,
+    "gone_after_s": 3.4,
+    "judged_after_s": 50.4,
     "outcome": {
      "hits": [
       "bank-transaction",
@@ -538,6 +538,56 @@
     "nodes": 17,
     "edges": 40,
     "checksum": "d6c3e12c127c813d"
+   },
+   "seconds": 0
+  },
+  {
+   "code": "U40",
+   "title": "What-if: fail a service in a virtual copy; the scene shows the prediction, the bank and the twin stay as they are",
+   "passed": true,
+   "error": null,
+   "measured": {
+    "simulated_in_s": 34.425,
+    "writes": [
+     [
+      "POST",
+      "/api/v2/whatif/run"
+     ],
+     [
+      "POST",
+      "/api/v2/whatif/run"
+     ],
+     [
+      "POST",
+      "/api/v2/whatif/run"
+     ]
+    ]
+   },
+   "seconds": 40
+  },
+  {
+   "code": "U41",
+   "title": "What-if: more workload and a virtual server; the server appears, the load is shared, baseline and alternative compare",
+   "passed": true,
+   "error": null,
+   "measured": {
+    "db_busy_without_server": 0.0379,
+    "db_busy_with_server": 0.0265,
+    "success": {
+     "baseline": 1,
+     "alternative": 1,
+     "change": 0
+    }
+   },
+   "seconds": 8
+  },
+  {
+   "code": "U42",
+   "title": "What-if: a saved run opens again, its report downloads, the API refuses nonsense",
+   "passed": true,
+   "error": null,
+   "measured": {
+    "report_bytes": 2689
    },
    "seconds": 0
   }

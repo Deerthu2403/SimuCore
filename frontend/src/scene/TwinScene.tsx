@@ -7,6 +7,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { freshness, useTwin } from "../twin/store";
 import { useImpact } from "../twin/impact";
+import { sceneMirror, useSceneMirror, useWhatIf } from "../twin/whatif";
 import { currentReach, useView } from "../twin/view";
 import { cameraState, CameraRig } from "./CameraRig";
 import { LabelMover, Labels, labelState } from "./Labels";
@@ -26,13 +27,20 @@ const LEVELS = [
 // ------------------------------------------------------------------ twin -> world
 let synced: unknown = null;
 let simulated: unknown = null;
+let whatIf: unknown = null;
 function syncWorld(): void {
-  const m = useTwin.getState().mirror;
+  const live = useTwin.getState().mirror;
   const sim = useImpact.getState().simulation;
-  if (!m || (m === synced && sim === simulated)) return;
-  synced = m;
+  const w = useWhatIf.getState();
+  const key = w.active && w.run ? `${w.run.id}:${w.side}:${w.at}` : null;
+  if (!live || (live === synced && sim === simulated && key === whatIf)) return;
+  synced = live;
   simulated = sim;
-  world.sync(m, sim);
+  whatIf = key;
+  const shown = sceneMirror(live);
+  useSceneMirror.setState(shown);
+  // the propagation overlay belongs to the live twin, not to a simulated moment
+  world.sync(shown.mirror!, shown.virtual ? null : sim);
 }
 function syncView(): void {
   const v = useView.getState();
@@ -52,6 +60,11 @@ useTwin.subscribe((s, old) => {
 useView.subscribe(syncView);
 useImpact.subscribe((s, old) => {
   if (s.simulation === old.simulation) return;
+  syncWorld();
+  syncView();
+});
+useWhatIf.subscribe((s, old) => {
+  if (s.active === old.active && s.run === old.run && s.side === old.side && s.at === old.at) return;
   syncWorld();
   syncView();
 });
@@ -167,8 +180,10 @@ function Frames({ reduced, bloom, auto, level, setLevel }: {
     world.step(dt, !reduced);
     uniforms.uTime.value = world.clock;
     uniforms.uMotion.value = reduced ? 0 : 1;
-    const current = freshness(useTwin.getState()) === "live" ? 0 : 0.8;
+    const virtual = useSceneMirror.getState().virtual;
+    const current = virtual || freshness(useTwin.getState()) === "live" ? 0 : 0.8;
     uniforms.uStale.value += (current - uniforms.uStale.value) * Math.min(1, dt * 4);
+    uniforms.uVirtual.value += ((virtual ? 1 : 0) - uniforms.uVirtual.value) * Math.min(1, dt * 4);
 
     stats.gaps[stats.frames % 240] = delta * 1000;
     stats.level = level;
@@ -316,6 +331,7 @@ function installHook(camera: PerspectiveCamera, el: HTMLCanvasElement, info: Web
     camera: cameraState,
     settled: () => world.settled,
     stale: () => uniforms.uStale.value,
+    virtual: () => uniforms.uVirtual.value,
     version: () => useTwin.getState().mirror?.meta.version ?? null,
     /** When the twin made the last message and when the page had it (clock of this computer). */
     times: () => ({ made: useTwin.getState().mirror?.meta.generated_at ?? null, received: useTwin.getState().receivedAt }),

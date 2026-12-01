@@ -1,4 +1,7 @@
-"""What-if simulation engine (SimPy) - contract defined in Phase 1, built in Phase 4.
+"""What-if simulation contract of API v1 (Phase 1), on the fixed reference topology.
+
+The engine itself was built in Phase 8 as ``app.whatif``: it runs on a virtual copy of the live
+digital twin (docs/14). This placeholder stays for the old API v1 contract only.
 
 Planned model:
   * every service = ``simpy.Resource`` with capacity = replicas x per-replica concurrency,

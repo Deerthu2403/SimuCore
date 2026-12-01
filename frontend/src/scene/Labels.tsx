@@ -1,7 +1,8 @@
 import { memo, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Ray, Vector3 } from "three";
-import { useTwin, useUnits } from "../twin/store";
+import { useUnits } from "../twin/store";
+import { useSceneMirror, VIRTUAL_COLOR } from "../twin/whatif";
 import { useView } from "../twin/view";
 import { AI_COLOR, isAnomalous, percent, riskOf, topWarning } from "../twin/ai";
 import { STATUS, text } from "../twin/format";
@@ -27,8 +28,8 @@ export function labelState(id: string) {
 }
 
 function useLabelIds(): string[] {
-  const ids = useTwin((s) => s.mirror?.componentIds);
-  const attention = useTwin((s) => s.mirror?.summary.needs_attention);
+  const ids = useSceneMirror((s) => s.mirror?.componentIds);
+  const attention = useSceneMirror((s) => s.mirror?.summary.needs_attention);
   const selected = useView((s) => s.selected);
   const hovered = useView((s) => s.hovered);
   return useMemo(() => {
@@ -138,16 +139,23 @@ export function Labels() {
 }
 
 const Label = memo(function Label({ id }: { id: string }) {
-  const name = useTwin((s) => s.mirror?.components[id]?.name);
-  const status = useTwin((s) => s.mirror?.components[id]?.status);
-  const anomaly = useTwin((s) => { const c = s.mirror?.components[id]; return !!c && isAnomalous(c); });
-  const risk = useTwin((s) => {
+  const name = useSceneMirror((s) => s.mirror?.components[id]?.name);
+  const status = useSceneMirror((s) => s.mirror?.components[id]?.status);
+  const anomaly = useSceneMirror((s) => { const c = s.mirror?.components[id]; return !!c && isAnomalous(c); });
+  const risk = useSceneMirror((s) => {
     const c = s.mirror?.components[id];
     const w = c && topWarning(c);
     return w ? `${w.target} ${percent(riskOf(c))} in ${w.horizon_s / 60} min` : "";
   });
   const near = useView((s) => s.hovered === id || (s.selected?.kind === "component" && s.selected.id === id));
   const impact = useImpactLine(id);
+  const simulated = useSceneMirror((s) => {
+    const c = s.virtual ? s.mirror?.components[id] : undefined;
+    if (!c || c.type !== "microservice") return c?.attributes.virtual ? "exists only in the simulation" : "";
+    const m = c.metrics;
+    return [m.latency_ms !== undefined && `p95 ${Math.round(m.latency_ms)} ms`, `${Math.round((c.display.load ?? 0) * 100)} % busy`,
+      m.error_rate > 0 && `${Math.round(m.error_rate * 100)} % errors`].filter(Boolean).join(" · ");
+  });
   if (!name || !status) return null;
   return (
     <div
@@ -165,6 +173,9 @@ const Label = memo(function Label({ id }: { id: string }) {
           {risk && <span><Icon name="forecast" size={11} color={AI_COLOR.risk} /> {risk}</span>}
         </span>
       )}
+      {simulated && (
+        <span className="label-sim" style={{ color: VIRTUAL_COLOR }}>simulated: {simulated}</span>
+      )}
       {impact && (
         <span className="label-impact" data-role={impact.role} style={{ color: IMPACT_COLOR }}>
           <Icon name="graph" size={11} color={IMPACT_COLOR} /> {impact.text}
@@ -179,7 +190,8 @@ const Label = memo(function Label({ id }: { id: string }) {
  *  whose status already says it. */
 function useImpactLine(id: string): { role: string; text: string } | null {
   const sim = useImpact((s) => s.simulation);
-  const line = useTwin((s) => {
+  const virtual = useSceneMirror((s) => s.virtual);
+  const line = useSceneMirror((s) => {
     const m = s.mirror;
     const c = m?.components[id];
     const i = c && impactOf(c, sim);
@@ -188,13 +200,13 @@ function useImpactLine(id: string): { role: string; text: string } | null {
     if (i.role === "origin") return sim ? "origin|simulated failure" : "";
     return `${i.role}|${ROLE[i.role].label}: ${describe(i, name)}`;
   });
-  if (!line) return null;
+  if (!line || virtual) return null;
   const [role, text] = line.split("|");
   return { role, text };
 }
 
 function LabelNumbers({ id }: { id: string }) {
-  const m = useTwin((s) => s.mirror?.components[id]?.metrics);
+  const m = useSceneMirror((s) => s.mirror?.components[id]?.metrics);
   const units = useUnits();
   if (!m) return null;
   const shown = ["cpu_pct", "mem_pct", "latency_ms", "rps", "ingress_rps", "calls_per_s", "hosted_cpu_pct", "db_pool_in_use", "connections"]

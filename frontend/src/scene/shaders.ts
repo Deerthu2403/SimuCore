@@ -8,14 +8,21 @@ export const uniforms = {
   uMotion: { value: 1 } as IUniform<number>,
   /** 0 = live, 1 = the values on screen are not current: the scene loses its colour. */
   uStale: { value: 0 } as IUniform<number>,
+  /** 1 = the scene shows a simulation, not the bank: everything takes a blueprint tint. */
+  uVirtual: { value: 0 } as IUniform<number>,
 };
 
 const COMMON = /* glsl */ `
-uniform float uTime, uMotion, uStale;
+uniform float uTime, uMotion, uStale, uVirtual;
 float hash11(float p) { p = fract(p * .1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float hash21(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float dither() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); }
-vec3 staleOf(vec3 c) { return mix(c, vec3(dot(c, vec3(.3, .59, .11))) * .55, uStale); }
+vec3 staleOf(vec3 c) {
+  c = mix(c, vec3(dot(c, vec3(.3, .59, .11))) * .55, uStale);
+  // a simulation: cooler, with faint scan lines, so that it is never taken for the real bank
+  float scan = .86 + .14 * step(.5, fract(gl_FragCoord.y * .25));
+  return mix(c, c * vec3(.72, .9, 1.25) * scan + vec3(.0, .012, .03), uVirtual);
+}
 // How bright a status light is now. y: 0 at the foot, 1 at the top. All below three flashes a second.
 float pulse(float code, float y, float seed) {
   if (code < .5) return .5;

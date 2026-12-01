@@ -35,6 +35,10 @@ EVENT = ("INSERT INTO propagation_event (id, opened_at, run_id, origins, new_ori
          "level, affected, expected, business_impact, predicted, report, origin) "
          "VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) ON CONFLICT DO NOTHING")
 EVENT_CLOSED = "UPDATE propagation_event SET closed_at = $2, outcome = $3 WHERE id = $1"
+WHATIF = ("INSERT INTO whatif_run (id, created_at, twin_run_id, name, changes, scenario, state, "
+          "baseline, alternative, comparison, verdict, success_baseline, success_alternative, "
+          "p95_baseline_ms, p95_alternative_ms, source, origin) VALUES "
+          "($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) ON CONFLICT DO NOTHING")
 SNAPSHOT = ("INSERT INTO twin_snapshot (ts, run_id, version, structure, origin, statuses) "
             "VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING")
 
@@ -207,6 +211,36 @@ class TwinHistory:
                  "business_impact": r["business_impact"], "predicted": list(r["predicted"]),
                  "outcome": json.loads(r["outcome"]) if r["outcome"] else None,
                  "report": json.loads(r["report"]), "run_id": str(r["run_id"])} for r in rows]
+
+    def store_whatif(self, run: dict, twin: DigitalTwin) -> None:
+        """A finished what-if simulation. Queued like everything else; written when possible."""
+        c, sc = run["comparison"]["entry"], run["scenario"]
+        self._push(WHATIF, (
+            uuid.UUID(run["id"]), datetime.fromisoformat(run["created_at"]), twin.run_id,
+            sc["name"], _dump(sc["changes"]), _dump(sc), _dump(run["state"]),
+            _dump(run["baseline"]), _dump(run["alternative"]), _dump(run["comparison"]),
+            run["comparison"]["verdict"], c["success_rate"]["baseline"],
+            c["success_rate"]["alternative"], c["latency_ms"]["baseline"],
+            c["latency_ms"]["alternative"], run["state"]["source"], twin.origin))
+
+    async def whatif_runs(self, limit: int) -> list[dict]:
+        rows = await self._fetch(
+            "SELECT id, created_at, name, changes, verdict, success_baseline, success_alternative, "
+            "p95_baseline_ms, p95_alternative_ms, source FROM whatif_run "
+            "ORDER BY created_at DESC LIMIT $1", limit)
+        return [{**{k: r[k] for k in ("created_at", "name", "verdict", "success_baseline",
+                                      "success_alternative", "p95_baseline_ms",
+                                      "p95_alternative_ms", "source")},
+                 "id": str(r["id"]), "changes": json.loads(r["changes"])} for r in rows]
+
+    async def whatif_run(self, run_id: str) -> dict | None:
+        rows = await self._fetch("SELECT * FROM whatif_run WHERE id = $1", uuid.UUID(run_id))
+        if not rows:
+            return None
+        r = rows[0]
+        return {"id": str(r["id"]), "created_at": r["created_at"].isoformat(),
+                **{k: json.loads(r[k]) for k in ("scenario", "state", "baseline", "alternative",
+                                                 "comparison")}}
 
     async def state_at(self, ts: datetime) -> dict[str, Any] | None:
         """The twin as it was at ``ts``; None if it was not running then."""

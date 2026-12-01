@@ -10,6 +10,8 @@ import { Alerts, EventList, useAlerts } from "./Events";
 import { AI_COLOR } from "../twin/ai";
 import { AiPanel } from "./Ai";
 import { ImpactPanel } from "./Impact";
+import { WhatIfPanel } from "./WhatIf";
+import { enter, leave, useWhatIf, VIRTUAL_COLOR } from "../twin/whatif";
 import { IMPACT_COLOR } from "../twin/impact";
 import { useNow } from "./hooks";
 import { Button, Icon, StatusChip } from "./Icon";
@@ -82,6 +84,40 @@ export function Banner() {
     connecting: "Connecting to the digital twin…",
   };
   return <div className="banner" role="alert" data-testid="banner" data-state={fresh}><Icon name="triangle" size={15} />{texts[fresh]}</div>;
+}
+
+/** What-if mode: on, the scene shows simulations; off, the live bank. */
+function WhatIfToggle() {
+  const active = useWhatIf((s) => s.active);
+  return (
+    <Button icon="flask" label="What-if mode: experiment on a virtual copy" kbd="W" active={active}
+      onClick={() => toggleWhatIf()} />
+  );
+}
+
+export function toggleWhatIf(): void {
+  if (useWhatIf.getState().active) return leave();
+  enter();
+  useView.getState().set({ bottom: true, bottomTab: "whatif" });
+}
+
+/** Says, all the time, that the scene does not show the real bank. */
+export function WhatIfBanner() {
+  const active = useWhatIf((s) => s.active);
+  const run = useWhatIf((s) => s.run);
+  const side = useWhatIf((s) => s.side);
+  const at = useWhatIf((s) => s.at);
+  if (!active) return null;
+  const t = run?.[side].timeline.t[at];
+  return (
+    <div className="banner whatif" role="status" data-testid="whatif-banner" style={{ "--c": VIRTUAL_COLOR } as React.CSSProperties}>
+      <Icon name="flask" size={15} color={VIRTUAL_COLOR} />
+      {run
+        ? <span><b>What-if:</b> {run.scenario.name} · <b>{side === "baseline" ? "baseline" : "alternative"}</b> at {t?.toFixed(0)} s · simulated, the bank is not touched</span>
+        : <span><b>What-if mode.</b> The scene still shows the live bank until a simulation has run. Nothing real is changed.</span>}
+      <button type="button" className="linklike" onClick={leave}>leave</button>
+    </div>
+  );
 }
 
 // --------------------------------------------------------------------- search
@@ -175,6 +211,7 @@ export function Toolbar() {
       <div className="tool-group">
         <Button icon="cable" label="Cables to hosts, network and monitoring" kbd="C" active={structural} onClick={() => set({ structural: !structural })} />
         <Button icon="tag" label="Names" kbd="L" active={labels} onClick={() => set({ labels: !labels })} />
+        <WhatIfToggle />
         <label className="quality" title="Detail of the drawing">
           <Icon name="gear" size={14} />
           <select aria-label="Detail" value={quality} onChange={(e) => set({ quality: e.target.value as typeof quality })}>
@@ -244,7 +281,7 @@ export function Drawer() {
   const affected = useTwin((s) => s.mirror?.summary.propagation.affected ?? 0);
   const simulated = useImpact((s) => !!s.simulation);
   return (
-    <section className={`panel bottom ${tab === "ai" || tab === "impact" ? "tall" : ""}`} aria-label="Alerts and events" data-testid="drawer">
+    <section className={`panel bottom ${tab === "ai" || tab === "impact" || tab === "whatif" ? "tall" : ""}`} aria-label="Alerts and events" data-testid="drawer">
       <Tabs value={tab} onChange={(t) => set({ bottomTab: t })} items={[
         ["alerts", <>Alerts <span className={`count ${n ? "hot" : ""}`} data-testid="alert-count">{n}</span></>],
         ["events", "Event history"],
@@ -252,8 +289,9 @@ export function Drawer() {
           <Icon name="anomaly" size={11} color={AI_COLOR.anomaly} />{anomalies} <Icon name="forecast" size={11} color={AI_COLOR.risk} />{predicted}</span></>],
         ["impact", <>Failure impact <span className="count" data-testid="impact-count" title={simulated ? "a simulation is shown" : `${affected} components affected`}>
           <Icon name="graph" size={11} color={IMPACT_COLOR} />{simulated ? "sim" : affected}</span></>],
+        ["whatif", <><Icon name="flask" size={12} color={VIRTUAL_COLOR} /> What-if</>],
       ]} />
-      <div className="scroll">{tab === "alerts" ? <Alerts /> : tab === "events" ? <EventList /> : tab === "ai" ? <AiPanel /> : <ImpactPanel />}</div>
+      <div className="scroll">{tab === "alerts" ? <Alerts /> : tab === "events" ? <EventList /> : tab === "ai" ? <AiPanel /> : tab === "impact" ? <ImpactPanel /> : <WhatIfPanel />}</div>
     </section>
   );
 }

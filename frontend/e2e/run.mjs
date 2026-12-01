@@ -1312,7 +1312,14 @@ check("U36", "AI service off: the page says so, no marks, everything else works;
   await tab(page, "drawer", 3);
   await docker("stop", "simucore-intelligence-1");
   const said = await until("said", async () => (await page.getAttribute("[data-testid=ai-panel]", "data-ai")) === "absent", 25);
-  for (const id of await hook(page, "nodes")) same([(await node(page, id)).anomaly, (await node(page, id)).risk], [0, 0], id);
+  // the marks fade out within about a second
+  await until("no marks", async () => {
+    for (const id of await hook(page, "nodes")) {
+      const n = await node(page, id);
+      if (n.anomaly !== 0 || n.risk !== 0) return false;
+    }
+    return true;
+  }, 5);
   same(await page.getAttribute("[data-testid=freshness]", "data-state"), "live", "the twin");
   ok(await page.$("[data-testid=inspector] .tile"), "measurements");
   await docker("start", "simucore-intelligence-1");
@@ -1443,6 +1450,140 @@ check("U39", "The engine follows the structure of the twin: graph and ranking co
   }
   same(crit.components.length, t.components.length, "every component ranked");
   return { nodes: g.nodes.length, edges: g.edges.length, checksum: g.checksum };
+});
+
+// --------------------------------------------------------------------- what-if mode
+async function setValue(page, selector, value) {
+  await page.evaluate(([sel, v]) => {
+    const el = document.querySelector(sel);
+    const proto = Object.getPrototypeOf(el);
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, String(v));
+    el.dispatchEvent(new Event(el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, [selector, value]);
+}
+async function scenario(page, steps) {
+  for (const [service, action, inputs = {}] of steps) {
+    if (service) await setValue(page, "[data-testid=whatif-service]", service);
+    for (const [label, v] of Object.entries(inputs)) await setValue(page, `input[aria-label="${label}"]`, v);
+    await page.click(`[data-action=${action}]`);
+  }
+}
+async function runWhatIf(page) {
+  // an earlier result may still be shown: wait for a new one (its report link names the run)
+  const report = () => page.getAttribute("[data-testid=whatif-report]", "href").catch(() => null);
+  const before = await report();
+  await page.click("[data-testid=whatif-simulate]");
+  await until("simulated", async () => {
+    const now = await report();
+    return now && now !== before;
+  }, 120, 250);
+}
+const virtualOn = async (page) => (await hook(page, "virtual")) > 0.95;
+
+check("U40", "What-if: fail a service in a virtual copy; the scene shows the prediction, the bank and the twin stay as they are", async (page) => {
+  await settled();
+  const writes = [];
+  page.on("request", (r) => { if (r.method() !== "GET") writes.push([r.method(), new URL(r.url()).pathname]); });
+  const pid = await pidOf("payment");
+  await page.keyboard.press("w");
+  await until("what-if panel", () => page.$("[data-testid=whatif-panel]"), 5);
+  ok((await page.textContent("[data-testid=whatif-banner]")).includes("Nothing real is changed"), "banner before");
+  await select(page, "bank-payment");
+  same(await page.$eval("[data-testid=whatif-service]", (e) => e.value), "bank-payment", "the selected service");
+  await scenario(page, [[null, "service_failure", { "Start of the change in seconds": 30 }]]);
+  ok((await page.textContent("[data-testid=whatif-changes]")).includes("Payment Gateway crashes from 30 s"), "change listed");
+  const t0 = Date.now();
+  await runWhatIf(page);
+  const took = (Date.now() - t0) / 1000;
+  await until("virtual look", () => virtualOn(page), 5);
+  await until("payment failed in the scene", async () => (await node(page, "bank-payment")).status === "failed", 5);
+  const tx = await node(page, "bank-transaction");
+  ok(["failed", "warning"].includes(tx.status), tx.status);
+  ok((await hook(page, "label", "bank-transaction")).text.includes("simulated"), "label");
+  ok((await page.textContent("[data-testid=whatif-banner]")).includes("the bank is not touched"), "banner");
+  // the moment before the failure: the scrubber goes back in simulated time
+  await setValue(page, "[data-testid=whatif-time]", 5);
+  await until("healthy before the failure", async () => (await node(page, "bank-payment")).status === "healthy", 5);
+  // the real bank and the twin: unchanged
+  same((await comp("bank-payment")).status, "healthy", "twin");
+  same(await pidOf("payment"), pid, "the payment process was not touched");
+  const rows = await page.$$eval("[data-testid=whatif-services] tbody tr", (r) => r.map((x) => [x.dataset.id, x.dataset.status]));
+  same(rows.find(([id]) => id === "bank-payment")[1], "failed", "comparison row");
+  ok(writes.length && writes.every(([m, p]) => m === "POST" && /^\/api\/v2\/whatif\/(run|calibrate)$/.test(p)), writes);
+  await page.screenshot({ path: join(OUT, "3d-whatif-failure.png") });
+  await page.keyboard.press("w");
+  await until("back to live", async () => !(await virtualOn(page)) && (await hook(page, "virtual")) < 0.05, 5);
+  same((await node(page, "bank-payment")).status, "healthy", "live again");
+  return { simulated_in_s: took, writes };
+});
+
+check("U41", "What-if: more workload and a virtual server; the server appears, the load is shared, baseline and alternative compare", async (page) => {
+  await settled();
+  await page.keyboard.press("w");
+  await until("what-if panel", () => page.$("[data-testid=whatif-panel]"), 5);
+  for (const b of await page.$$("[data-testid=whatif-changes] button")) await b.click();
+  await scenario(page, [
+    ["bank-database", "resource_change", { "Worker slots": 3 }],
+    [null, "load_increase", { "Workload factor": 4, "Start of the change in seconds": 0 }],
+  ]);
+  await runWhatIf(page);
+  // the run shown: its id is in its report link (the stored list may lag behind the database)
+  const shownRun = async () => (await page.getAttribute("[data-testid=whatif-report]", "href")).split("/")[5];
+  const firstId = await shownRun();
+  await scenario(page, [["bank-database", "add_server", { "Cores of the virtual server": 4 }]]);
+  await runWhatIf(page);
+  await until("virtual server in the scene", async () => (await hook(page, "nodes")).includes("virtual-server-1"), 5);
+  ok((await hook(page, "nodes")).includes("bank-database--replica-2"), "replica");
+  const secondId = await shownRun();
+  ok(secondId !== firstId, "a new run");
+  const run = await (await fetch(`${BASE}/api/v2/whatif/runs/${secondId}`)).json();
+  const db = run.comparison.services["bank-database"];
+  ok(run.alternative.summary.services["bank-database"].replicas === 2, "two replicas");
+  // against the same load without the server (the first run), the database is less busy
+  const without = await (await fetch(`${BASE}/api/v2/whatif/runs/${firstId}`)).json();
+  const before = without.alternative.summary.services["bank-database"].utilization;
+  ok(db.utilization.alternative < before, [before, db.utilization.alternative]);
+  // the comparison table shows what the twin's API answered
+  const shown = await page.textContent("[data-testid=whatif-entry]");
+  ok(shown.includes(`${(run.comparison.entry.success_rate.alternative * 100).toFixed(1)} %`), shown);
+  // baseline: no virtual server
+  await page.click("[data-side=baseline]");
+  await until("baseline without the server", async () => !(await hook(page, "nodes")).includes("virtual-server-1"), 5);
+  await page.click("[data-side=alternative]");
+  await until("server back", async () => (await hook(page, "nodes")).includes("virtual-server-1"), 5);
+  // a virtual replica exists only in the scene: picked there with the mouse
+  const p = await pointOf(page, "bank-database--replica-2");
+  await page.mouse.click(p.x, p.y);
+  await until("virtual inspector", () => page.$("[data-testid=inspector-virtual]"), 5);
+  await page.keyboard.press("1");
+  await still(page);
+  await page.screenshot({ path: join(OUT, "3d-whatif-server.png") });
+  // saved, also in the database
+  await until("both stored in the database", async () => {
+    const stored = await (await fetch(`${BASE}/api/v2/whatif/runs?limit=10`)).json();
+    return stored.some((r) => r.id === secondId) && stored.some((r) => r.id === firstId);
+  }, 15, 500);
+  await page.keyboard.press("w");
+  await until("server gone", async () => !(await hook(page, "nodes")).includes("virtual-server-1"), 5);
+  ok(!(await page.$("[data-testid=inspector-virtual]")), "virtual selection cleared");
+  return { db_busy_without_server: before, db_busy_with_server: db.utilization.alternative, success: run.comparison.entry.success_rate };
+});
+
+check("U42", "What-if: a saved run opens again, its report downloads, the API refuses nonsense", async (page) => {
+  await page.keyboard.press("w");
+  await until("what-if panel", () => page.$("[data-testid=whatif-saved] [data-id]"), 10);
+  const id = await page.$eval("[data-testid=whatif-saved] [data-id]", (e) => e.dataset.id);
+  await page.click(`[data-testid=whatif-saved] [data-id="${id}"]`);
+  await until("opened", () => page.$("[data-testid=whatif-result][data-state=ready]"), 10);
+  const href = await page.getAttribute("[data-testid=whatif-report]", "href");
+  const md = await (await fetch(BASE + href)).text();
+  ok(md.startsWith("# What-if:") && md.includes("Nothing in the real bank was changed"), md.slice(0, 200));
+  const bad = await fetch(`${BASE}/api/v2/whatif/run`, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ changes: [{ type: "service_failure", service: "bank-everything" }] }) });
+  same(bad.status, 422, "unknown service");
+  await page.keyboard.press("w");
+  return { report_bytes: md.length };
 });
 
 // ---------------------------------------------------------------------- main

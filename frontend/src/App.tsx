@@ -3,7 +3,7 @@ import { TwinScene } from "./scene/TwinScene";
 import { connectMonitoring } from "./twin/monitoring";
 import { startTwin, useTwin } from "./twin/store";
 import { useView } from "./twin/view";
-import { Banner, Drawer, Legend, ModeNote, Search, Toasts, Toolbar, TopBar } from "./ui/Chrome";
+import { Banner, Drawer, Legend, ModeNote, Search, Toasts, Toolbar, TopBar, toggleWhatIf, WhatIfBanner } from "./ui/Chrome";
 import { Inspector } from "./ui/Inspector";
 import { LeftPanel } from "./ui/LeftPanel";
 
@@ -20,6 +20,7 @@ export default function App() {
         <SceneGuard><TwinScene /></SceneGuard>
         <Waiting />
         <Banner />
+        <WhatIfBanner />
         <ModeNote />
         <Legend />
         <Toolbar />
@@ -82,6 +83,7 @@ function useKeys(): void {
         case "-": return v.request({ what: "step", name: "zoomOut" });
         case "c": case "C": return v.set({ structural: !v.structural });
         case "l": case "L": return v.set({ labels: !v.labels });
+        case "w": case "W": return toggleWhatIf();
         case "r": case "R": return v.reset();
         case "f": case "F":
           if (selected?.kind === "component") v.request({ what: "fit", ids: [selected.id] });

@@ -210,6 +210,12 @@ along which chain, and whether its own measurements confirm it. Links carry
 are stored in `propagation_event` and judged 60 s after they opened. Endpoints under
 `/api/v2/twin/propagation`.
 
+### What-if simulation
+
+`/api/v2/whatif` (doc 14) copies the twin's structure and measurements into a virtual state and
+simulates on that copy. It reads the twin through `dependency_map` (a copy) and the components'
+measurements; it never calls a method that changes the twin.
+
 ## 7. Configuration
 
 | Variable | Default | |

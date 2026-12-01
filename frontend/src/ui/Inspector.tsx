@@ -8,6 +8,7 @@ import type { DependencyRef, TwinComponent, TwinLink } from "../twin/types";
 import { useView } from "../twin/view";
 import { AiTab } from "./Ai";
 import { describe, IMPACT_COLOR, impactOf, LEVEL, ROLE, useImpact } from "../twin/impact";
+import { useSceneMirror, VIRTUAL_COLOR } from "../twin/whatif";
 import { useNow } from "./hooks";
 import { DependencyGraph } from "./DependencyGraph";
 import { EventList } from "./Events";
@@ -31,6 +32,8 @@ function ComponentInspector({ id }: { id: string }) {
   const tab = useView((s) => s.rightTab);
   const mode = useView((s) => s.mode);
   const { set, setMode, select, request } = useView.getState();
+  const virtual = useSceneMirror((s) => (s.virtual ? s.mirror?.components[id] : undefined));
+  if (!c && virtual) return <VirtualInspector id={id} name={virtual.name} />;
   if (!c) return <Gone />;
   const toggle = (m: "isolate" | "dependencies") => setMode(mode === m ? "normal" : m);
   return (
@@ -59,6 +62,24 @@ function ComponentInspector({ id }: { id: string }) {
         {tab === "ai" && <AiTab c={c} />}
       </div>
     </>
+  );
+}
+
+/** Something that exists only in a simulation: a virtual server or a replica on it. */
+function VirtualInspector({ id, name }: { id: string; name: string }) {
+  const { select } = useView.getState();
+  return (
+    <header className="inspector-head" data-testid="inspector-virtual">
+      <div className="title">
+        <Icon name="flask" size={20} color={VIRTUAL_COLOR} />
+        <div>
+          <h2 data-testid="inspector-name">{name}</h2>
+          <span className="muted">exists only in the simulation · <code>{id}</code></span>
+        </div>
+        <Button icon="close" label="Close" kbd="Esc" onClick={() => select(null)} />
+      </div>
+      <p className="reason">Added by the what-if scenario. The real bank has no such machine; the comparison in the What-if tab shows what it would change.</p>
+    </header>
   );
 }
 
