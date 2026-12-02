@@ -25,6 +25,7 @@ import websockets
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "intelligence"))
 sys.path.insert(0, str(ROOT / "intelligence" / "live"))
+sys.path.insert(0, str(ROOT / "tools"))
 
 import record  # noqa: E402
 import workload as wl  # noqa: E402
@@ -471,7 +472,10 @@ async def a13(lab: Lab) -> dict:
 @check("A14", "Delay: from the measurement to the opinion in the twin")
 async def a14(lab: Lab) -> dict:
     delays = []
-    async with websockets.connect("ws://127.0.0.1:8000/ws/v2/twin", max_size=2**23) as ws:
+    from simucore_session import ws_headers
+
+    async with websockets.connect("ws://127.0.0.1:8000/ws/v2/twin", max_size=2**23,
+                                  additional_headers=ws_headers(lab.http)) as ws:
         seen = set()
         t0 = time.monotonic()
         while len(delays) < 12 and time.monotonic() - t0 < 60:
@@ -543,6 +547,9 @@ async def main() -> None:
     if any(r["live"] != "stopped" for r in lab.bank.status()):
         sys.exit("The bank is running. Stop it first: bankctl.py down")
     await lab.do(lab.bank.up)
+    from simucore_session import alogin
+
+    await alogin(lab.http, TWIN)  # the twin's API needs a session (Phase 10)
     listener = asyncio.create_task(lab.listen())
     record.Varying.current = 8
     w = wl.Workload(lab.bank.key, 5)

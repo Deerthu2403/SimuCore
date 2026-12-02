@@ -3,6 +3,7 @@
 import json
 import math
 import random
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -152,6 +153,9 @@ def test_api_self_calibration(api):  # noqa: F811
     for n in api.world.services:
         api.world.m(n)["latency_mean_ms"] = 8.0
     api.feed(4)
+    # the endpoint first calibrates for a few seconds without new observations: the twin must not
+    # count that as lost contact
+    api.sync.twin.stale_after = timedelta(minutes=5)
     ev = api.post("/api/v2/whatif/calibration/cycle?seconds=2").json()
     assert "error_before" in ev and ev["eligible"], ev
     info = api.get("/api/v2/whatif/calibration").json()

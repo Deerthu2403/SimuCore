@@ -39,9 +39,12 @@ from live.pipeline_check import (  # noqa: E402
     PW,
     SERVICES,
     Lab,
+    alogin,
+    backend_up,
     bank_pid,
     lookup,
     steady,
+    ws_headers,
 )
 
 V2 = f"{BACKEND}/api/v2/twin"
@@ -69,6 +72,7 @@ class Mirror:
         self.transitions: list[dict] = []
         self.deltas = self.lost = 0
         self.sizes: list[int] = []
+        self.headers: dict = {}  # the session cookie, set by whoever makes the mirror
 
     def receive(self, raw: str) -> dict:
         m = json.loads(raw)
@@ -87,7 +91,8 @@ class Mirror:
         return m
 
     async def follow(self) -> None:
-        async with websockets.connect(WS, max_size=2**23, origin="http://localhost:8080") as ws:
+        async with websockets.connect(WS, max_size=2**23, origin="http://localhost:8080",
+                                      additional_headers=self.headers) as ws:
             async for raw in ws:
                 self.receive(raw)
 
@@ -482,6 +487,8 @@ async def d13(lab: Lab) -> dict:
 @check("D14", "WebSocket: 40 clients rebuild the twin from updates alone, during faults")
 async def d14(lab: Lab) -> dict:
     mirrors = [Mirror() for _ in range(40)]
+    for m in mirrors:
+        m.headers = ws_headers(lab.http)
     tasks = [asyncio.create_task(m.follow()) for m in mirrors]
     load = await traffic(lab, 40)
     await asyncio.sleep(8)
@@ -531,6 +538,7 @@ async def d16(lab: Lab) -> dict:
     await ctl(lab, "kill", "payment")
     await lab.until("payment failed", is_in(lab, "bank-payment", "failed"), 15)
     mirror = Mirror()
+    mirror.headers = ws_headers(lab.http)
     task = asyncio.create_task(mirror.follow())
     await asyncio.sleep(1)
     await asyncio.to_thread(lab.docker, "stop", "-t", "2", lab.container("monitoring"))
@@ -675,15 +683,18 @@ async def d20(lab: Lab) -> dict:
 async def d21(lab: Lab) -> dict:
     env = lab.docker("exec", lab.container("backend"), "env")
     assert lab.key not in env
+    backend_needs = {"TWIN_DB_PASSWORD", "SIMUCORE_AUTH_SECRET", "SIMUCORE_ADMIN_PASSWORD"}
     for name, pw in PW.items():
-        assert (pw in env) == (name == "TWIN_DB_PASSWORD"), name
+        if name != "SIMUCORE_ADMIN_USER":
+            assert (pw in env) == (name in backend_needs), name
     refused = 0
     for method in ("POST", "PUT", "PATCH", "DELETE"):
         for path in ("", "/components/bank-account", "/links/bank-account->bank-database", "/sync"):
             r = await lab.http.request(method, V2 + path, json={"status": "failed"})
             assert r.status_code == 405, (method, path, r.status_code)
             refused += 1
-    async with websockets.connect(WS, max_size=2**23, origin="http://localhost:8080") as ws:
+    async with websockets.connect(WS, max_size=2**23, origin="http://localhost:8080",
+                                  additional_headers=ws_headers(lab.http)) as ws:
         await ws.recv()
         await ws.send(json.dumps({"type": "set", "components": ["bank-account"],
                                   "status": "failed"}))
@@ -760,6 +771,8 @@ async def main() -> int:
             lab.compose("up", "-d", "--build")
             await asyncio.to_thread(lab.ctl, "up")
             lab.load_key()
+            await lab.until("backend up", backend_up, 150)
+            await alogin(lab.http, override=PW)  # the backend needs a session (Phase 10)
             await settled(lab, 150)
             print("environment ready", flush=True)
             for code, title, fn in CHECKS:

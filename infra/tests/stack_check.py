@@ -27,6 +27,8 @@ sys.path.insert(0, str(ROOT / "backend"))
 import asyncpg  # noqa: E402
 import httpx  # noqa: E402
 import websockets  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools"))
+from simucore_session import alogin, ws_headers  # noqa: E402
 from app.domain import contracts as c  # noqa: E402
 from app.domain import models as m  # noqa: E402
 from app.explain.explainer import explain_propagation  # noqa: E402
@@ -43,8 +45,9 @@ UNPUBLISHED = {"node-exporter", "postgres-exporter"}  # no ports on this PC, no 
 SECRETS = {k: secrets.token_hex(16) for k in
            ("POSTGRES_PASSWORD", "GRAFANA_DB_PASSWORD", "GRAFANA_ADMIN_PASSWORD",
             "MONITOR_DB_PASSWORD", "EXPORTER_DB_PASSWORD", "TWIN_DB_PASSWORD",
-            "AI_DB_PASSWORD")}
-ENV = {"POSTGRES_USER": "simucore", "GRAFANA_ADMIN_USER": "admin", **SECRETS}
+            "AI_DB_PASSWORD", "SIMUCORE_AUTH_SECRET", "SIMUCORE_ADMIN_PASSWORD")}
+ENV = {"POSTGRES_USER": "simucore", "GRAFANA_ADMIN_USER": "admin", "SIMUCORE_ADMIN_USER": "admin",
+       **SECRETS}
 GRAFANA = "http://127.0.0.1:3000"
 CHECKS = []
 
@@ -178,7 +181,7 @@ async def p03(s: Stack) -> dict:
         "SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace "
         "AND relkind IN ('r','p') AND NOT relispartition")
     await conn.close()
-    assert n == 34, n  # 22 of Phase 1, 3 of monitoring, 8 of the digital twin, 1 of the AI
+    assert n == 35, n  # 22 of Phase 1, 3 of monitoring, 9 of the digital twin, 1 of the AI
     return {"tables": n}
 
 
@@ -398,15 +401,39 @@ async def p10(s: Stack) -> dict:
 
 
 # ------------------------------------------------------------------------- services
+@contextlib.asynccontextmanager
+async def signed_in(base: str = "http://127.0.0.1:8080"):
+    # sign-in waits for the database up to 5 s before it falls back to the bootstrap account
+    async with httpx.AsyncClient(trust_env=False, timeout=30) as h:
+        await alogin(h, base, override=ENV)
+        yield h
+
+
 async def ws_messages(url: str, n: int, timeout_s: float = 12) -> list[dict]:
-    async with asyncio.timeout(timeout_s), websockets.connect(url, max_size=2**22) as ws:
+    async with signed_in() as h:
+        headers = ws_headers(h)
+    async with asyncio.timeout(timeout_s), websockets.connect(
+            url, max_size=2**22, additional_headers=headers) as ws:
         return [json.loads(await ws.recv()) for _ in range(n)]
 
 
 @check("P11", "The 3D UI works through nginx: page, assets, API and live WebSocket")
 async def p11(s: Stack) -> dict:
     base = "http://127.0.0.1:8080"
-    async with httpx.AsyncClient(trust_env=False) as h:
+    async with httpx.AsyncClient(trust_env=False) as anon:
+        # without a session: the page loads (to show the sign-in), the data does not
+        assert (await anon.get(base + "/api/v1/topology")).status_code == 401
+        assert (await anon.get(base + "/api/v2/twin")).status_code == 401
+        assert (await anon.get(base + "/monitoring/api/v1/metrics/catalog")).status_code == 401
+        assert (await anon.get(base + "/ai/api/v1/ai/model")).status_code == 401
+        head = (await anon.get(base + "/")).headers
+        assert "frame-ancestors 'none'" in head["content-security-policy"], head
+        assert head["x-content-type-options"] == "nosniff"
+        with contextlib.suppress(Exception):
+            async with websockets.connect("ws://127.0.0.1:8080/ws/v2/twin") as ws:
+                await asyncio.wait_for(ws.recv(), 3)
+                raise AssertionError("the twin stream opened without a session")
+    async with signed_in() as h:
         page = await h.get(base + "/")
         assert page.status_code == 200 and "SimuCore" in page.text
         assets = [x.split('"')[0] for x in page.text.split('"/assets/')[1:]]

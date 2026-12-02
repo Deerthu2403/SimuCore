@@ -44,6 +44,12 @@ services:
       SIMUCORE_TWIN_MONITORING_WS: ws://monitoring:8200/ws/metrics
       SIMUCORE_TWIN_AI_WS: ws://intelligence:8300/ws/insights
       SIMUCORE_TWIN_DATABASE_URL: postgresql://twin_writer:${TWIN_DB_PASSWORD}@postgres:5432/simucore
+      SIMUCORE_AUTH_SECRET: ${SIMUCORE_AUTH_SECRET:?set SIMUCORE_AUTH_SECRET in .env}
+      SIMUCORE_ADMIN_USER: ${SIMUCORE_ADMIN_USER:?set SIMUCORE_ADMIN_USER in .env}
+      SIMUCORE_ADMIN_PASSWORD: ${SIMUCORE_ADMIN_PASSWORD:?set SIMUCORE_ADMIN_PASSWORD in .env}
+      SIMUCORE_SECURE_COOKIES: ${SIMUCORE_SECURE_COOKIES:-false}
+      SIMUCORE_LOG_FORMAT: ${SIMUCORE_LOG_FORMAT:-json}
+      SIMUCORE_CORS_ORIGINS: '["http://localhost:8080","http://127.0.0.1:8080"]'
     volumes:
       - ../banking-sim/dependency_map.json:/config/dependency_map.json:ro
     extra_hosts: ["host.docker.internal:host-gateway"]

@@ -1,0 +1,4889 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "SimuCore API",
+  "description": "Self-calibrating 3D digital twin for banking infrastructure",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/v1/health": {
+   "get": {
+    "tags": [
+     "health"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Api V1 Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/ready": {
+   "get": {
+    "tags": [
+     "health"
+    ],
+    "summary": "Ready",
+    "operationId": "ready_api_v1_ready_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Ready Api V1 Ready Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/topology": {
+   "get": {
+    "tags": [
+     "twin"
+    ],
+    "summary": "Topology",
+    "operationId": "topology_api_v1_topology_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Topology"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/twin/state": {
+   "get": {
+    "tags": [
+     "twin"
+    ],
+    "summary": "Twin State",
+    "operationId": "twin_state_api_v1_twin_state_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TwinSnapshot"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/twin/nodes/{node_id}": {
+   "get": {
+    "tags": [
+     "twin"
+    ],
+    "summary": "Node Detail",
+    "operationId": "node_detail_api_v1_twin_nodes__node_id__get",
+    "parameters": [
+     {
+      "name": "node_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Node Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NodeDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/propagation/analyze": {
+   "post": {
+    "tags": [
+     "twin"
+    ],
+    "summary": "Analyze Propagation",
+    "operationId": "analyze_propagation_api_v1_propagation_analyze_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PropagationRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PropagationResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Complete Twin",
+    "description": "The complete digital twin: every component and link with status, metrics, dependencies.",
+    "operationId": "complete_twin_api_v2_twin_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TwinView"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/summary": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Summary",
+    "operationId": "summary_api_v2_twin_summary_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Summary"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/catalogue": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Catalogue",
+    "description": "Statuses and their meaning, types, layers, units.",
+    "operationId": "catalogue_api_v2_twin_catalogue_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Catalogue Api V2 Twin Catalogue Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/sync": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Sync Status",
+    "description": "How well the twin is synchronised.",
+    "operationId": "sync_status_api_v2_twin_sync_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Sync Status Api V2 Twin Sync Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/insights": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Insights",
+    "description": "What the AI service thinks about each component: anomalies (Isolation Forest) and predicted\ndegradation or failure (XGBoost). Opinions, not measurements; they never change a status.",
+    "operationId": "insights_api_v2_twin_insights_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "$ref": "#/components/schemas/InsightView"
+         },
+         "type": "object",
+         "title": "Response Insights Api V2 Twin Insights Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/components": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Components",
+    "operationId": "components_api_v2_twin_components_get",
+    "parameters": [
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/ComponentType"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Status"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ComponentView"
+         },
+         "title": "Response Components Api V2 Twin Components Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/components/{component_id}": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Component",
+    "operationId": "component_api_v2_twin_components__component_id__get",
+    "parameters": [
+     {
+      "name": "component_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{1,60}$",
+       "title": "Component Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ComponentView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/components/{component_id}/dependencies": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Dependencies",
+    "description": "Everything it depends on and everything that depends on it, directly and indirectly.",
+    "operationId": "dependencies_api_v2_twin_components__component_id__dependencies_get",
+    "parameters": [
+     {
+      "name": "component_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{1,60}$",
+       "title": "Component Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Dependencies Api V2 Twin Components  Component Id  Dependencies Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/links": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Links",
+    "operationId": "links_api_v2_twin_links_get",
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/LinkKind"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/Status"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/LinkView"
+         },
+         "title": "Response Links Api V2 Twin Links Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/links/{link_id}": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Link",
+    "operationId": "link_api_v2_twin_links__link_id__get",
+    "parameters": [
+     {
+      "name": "link_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{1,60}->[a-z][a-z0-9-]{1,60}$",
+       "title": "Link Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LinkView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/structure": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Structure",
+    "description": "Only what exists and how it connects. Rarely changes: supports If-None-Match.",
+    "operationId": "structure_api_v2_twin_structure_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Structure Api V2 Twin Structure Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/history/transitions": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Transitions",
+    "description": "Every change of status, newest first.",
+    "operationId": "transitions_api_v2_twin_history_transitions_get",
+    "parameters": [
+     {
+      "name": "object_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 130
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Object Id"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "component",
+          "link"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "name": "minutes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 44640,
+       "minimum": 1,
+       "default": 60,
+       "title": "Minutes"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 2000,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Transitions Api V2 Twin History Transitions Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/history/state": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "State At",
+    "description": "The complete twin as it was at one moment, with the metrics measured then.",
+    "operationId": "state_at_api_v2_twin_history_state_get",
+    "parameters": [
+     {
+      "name": "at",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "title": "At"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response State At Api V2 Twin History State Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/history/timeline/{component_id}": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Timeline",
+    "description": "Intervals of unchanged status, and the share of time spent in each.",
+    "operationId": "timeline_api_v2_twin_history_timeline__component_id__get",
+    "parameters": [
+     {
+      "name": "component_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{1,60}$",
+       "title": "Component Id"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "name": "minutes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 44640,
+       "minimum": 1,
+       "default": 60,
+       "title": "Minutes"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Timeline Api V2 Twin History Timeline  Component Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/propagation": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Propagation Now",
+    "description": "How the current, confirmed failures may spread. Empty if nothing has failed.",
+    "operationId": "propagation_now_api_v2_twin_propagation_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Propagation Now Api V2 Twin Propagation Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/propagation/analyze": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Propagation What If",
+    "description": "What would happen if these components failed. Nothing is stored and nothing is changed.",
+    "operationId": "propagation_what_if_api_v2_twin_propagation_analyze_get",
+    "parameters": [
+     {
+      "name": "failed",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{1,60}(,[a-z][a-z0-9-]{1,60}){0,19}$",
+       "description": "Comma-separated component ids",
+       "title": "Failed"
+      },
+      "description": "Comma-separated component ids"
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "json",
+        "markdown"
+       ],
+       "type": "string",
+       "default": "json",
+       "title": "Format"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Propagation What If Api V2 Twin Propagation Analyze Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/propagation/critical": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Critical",
+    "description": "Every component failing alone, ranked by what it would do to the rest.",
+    "operationId": "critical_api_v2_twin_propagation_critical_get",
+    "parameters": [
+     {
+      "name": "group",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "bank",
+        "platform",
+        "all"
+       ],
+       "type": "string",
+       "default": "bank",
+       "title": "Group"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Critical Api V2 Twin Propagation Critical Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/propagation/graph": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Dependency Graph",
+    "description": "The directed, weighted graph the analysis uses: a -> b means a depends on b.",
+    "operationId": "dependency_graph_api_v2_twin_propagation_graph_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Dependency Graph Api V2 Twin Propagation Graph Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/propagation/events": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Propagation Events",
+    "description": "Stored propagation events: what was expected, and what happened.",
+    "operationId": "propagation_events_api_v2_twin_propagation_events_get",
+    "parameters": [
+     {
+      "name": "component_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]{1,60}$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Component Id"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "name": "minutes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 44640,
+       "minimum": 1,
+       "default": 1440,
+       "title": "Minutes"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Propagation Events Api V2 Twin Propagation Events Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/twin/propagation/events/live": {
+   "get": {
+    "tags": [
+     "digital twin v2"
+    ],
+    "summary": "Propagation Events Live",
+    "description": "The events of this run of the twin, also without a database. Most recent first.",
+    "operationId": "propagation_events_live_api_v2_twin_propagation_events_live_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "type": "array",
+         "title": "Response Propagation Events Live Api V2 Twin Propagation Events Live Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/scenarios": {
+   "get": {
+    "tags": [
+     "what-if simulation"
+    ],
+    "summary": "Catalogue",
+    "description": "The ten kinds of change and how a simulated status is decided.",
+    "operationId": "catalogue_api_v2_whatif_scenarios_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Catalogue Api V2 Whatif Scenarios Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/state": {
+   "get": {
+    "tags": [
+     "what-if simulation"
+    ],
+    "summary": "Virtual State",
+    "description": "The virtual state simulations run on: calibrated if a calibration is recent, otherwise the\ntwin's measurements of this moment, uncalibrated.",
+    "operationId": "virtual_state_api_v2_whatif_state_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Virtual State Api V2 Whatif State Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/calibrate": {
+   "post": {
+    "tags": [
+     "what-if simulation"
+    ],
+    "summary": "Calibrate",
+    "description": "Averages the twin's measurements for ``seconds`` and fits the model to them. Reads only.",
+    "operationId": "calibrate_api_v2_whatif_calibrate_post",
+    "parameters": [
+     {
+      "name": "seconds",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "number",
+       "maximum": 120,
+       "minimum": 2,
+       "default": 20,
+       "title": "Seconds"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Calibrate Api V2 Whatif Calibrate Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/run": {
+   "post": {
+    "tags": [
+     "what-if simulation"
+    ],
+    "summary": "Simulate",
+    "description": "Simulates the baseline and the scenario on the virtual state and compares them. The result\nis stored; the bank and the twin are not changed.",
+    "operationId": "simulate_api_v2_whatif_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Scenario"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Simulate Api V2 Whatif Run Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/runs": {
+   "get": {
+    "tags": [
+     "what-if simulation"
+    ],
+    "summary": "Runs",
+    "description": "Recent simulations, most recent first: from the database if there is one.",
+    "operationId": "runs_api_v2_whatif_runs_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 500,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Runs Api V2 Whatif Runs Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/runs/{run_id}": {
+   "get": {
+    "tags": [
+     "what-if simulation"
+    ],
+    "summary": "One Run",
+    "operationId": "one_run_api_v2_whatif_runs__run_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f-]{36}$",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response One Run Api V2 Whatif Runs  Run Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/runs/{run_id}/report": {
+   "get": {
+    "tags": [
+     "what-if simulation"
+    ],
+    "summary": "Report",
+    "operationId": "report_api_v2_whatif_runs__run_id__report_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f-]{36}$",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "markdown",
+        "json"
+       ],
+       "type": "string",
+       "default": "markdown",
+       "title": "Format"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/optimize/model": {
+   "get": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "Model",
+    "description": "Decision variables, objectives, constraints and the price list used.",
+    "operationId": "model_api_v2_optimize_model_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Model Api V2 Optimize Model Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/optimize": {
+   "post": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "Start",
+    "description": "Starts an optimisation. Recommendations only: nothing is applied to the bank.",
+    "operationId": "start_api_v2_optimize_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OptimizeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Start Api V2 Optimize Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/optimize/jobs/{job_id}": {
+   "get": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "Job",
+    "operationId": "job_api_v2_optimize_jobs__job_id__get",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f-]{36}$",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Job Api V2 Optimize Jobs  Job Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/optimize/runs": {
+   "get": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "Runs",
+    "operationId": "runs_api_v2_optimize_runs_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Runs Api V2 Optimize Runs Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/optimize/runs/{run_id}": {
+   "get": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "One",
+    "operationId": "one_api_v2_optimize_runs__run_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f-]{36}$",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response One Api V2 Optimize Runs  Run Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/optimize/runs/{run_id}/report": {
+   "get": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "Run Report",
+    "operationId": "run_report_api_v2_optimize_runs__run_id__report_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f-]{36}$",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "enum": [
+        "markdown",
+        "json"
+       ],
+       "type": "string",
+       "default": "markdown",
+       "title": "Format"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/calibration": {
+   "get": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "Calibration",
+    "description": "The model's current parameters, the RLS estimators and the recent cycles.",
+    "operationId": "calibration_api_v2_whatif_calibration_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Calibration Api V2 Whatif Calibration Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/calibration/cycle": {
+   "post": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "Cycle",
+    "description": "Runs one self-calibration cycle now: predicted against measured, RLS update. It changes\nonly the simulation model, never the bank.",
+    "operationId": "cycle_api_v2_whatif_calibration_cycle_post",
+    "parameters": [
+     {
+      "name": "seconds",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "number",
+       "maximum": 120,
+       "minimum": 2,
+       "default": 20,
+       "title": "Seconds"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Cycle Api V2 Whatif Calibration Cycle Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/whatif/calibration/history": {
+   "get": {
+    "tags": [
+     "optimisation and self-calibration"
+    ],
+    "summary": "Calibration History",
+    "operationId": "calibration_history_api_v2_whatif_calibration_history_get",
+    "parameters": [
+     {
+      "name": "minutes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 44640,
+       "minimum": 1,
+       "default": 1440,
+       "title": "Minutes"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 2000,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Calibration History Api V2 Whatif Calibration History Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/auth/login": {
+   "post": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Login",
+    "operationId": "login_api_v2_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Login"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Login Api V2 Auth Login Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/auth/logout": {
+   "post": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Logout",
+    "operationId": "logout_api_v2_auth_logout_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Logout Api V2 Auth Logout Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/auth/me": {
+   "get": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Me",
+    "operationId": "me_api_v2_auth_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Me Api V2 Auth Me Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/auth/check": {
+   "get": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Check",
+    "description": "For the web server (nginx auth_request): 204 if the session is valid, 401 otherwise.",
+    "operationId": "check_api_v2_auth_check_get",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/api/v2/users": {
+   "get": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Users",
+    "operationId": "users_api_v2_users_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "type": "array",
+         "title": "Response Users Api V2 Users Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Create User",
+    "operationId": "create_user_api_v2_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewUser"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Create User Api V2 Users Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/users/{username}": {
+   "patch": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Change User",
+    "operationId": "change_user_api_v2_users__username__patch",
+    "parameters": [
+     {
+      "name": "username",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_.@-]{2,64}$",
+       "title": "Username"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Change User Api V2 Users  Username  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/audit": {
+   "get": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Audit",
+    "operationId": "audit_api_v2_audit_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 2000,
+       "minimum": 1,
+       "default": 200,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "actor",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9_.@-]{2,64}$"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Actor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Audit Api V2 Audit Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/approvals": {
+   "get": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Approvals",
+    "operationId": "approvals_api_v2_approvals_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "pending",
+          "approved",
+          "rejected",
+          "withdrawn"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": true
+         },
+         "title": "Response Approvals Api V2 Approvals Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Request Approval",
+    "description": "Asks for a human decision on an operational action, e.g. applying a recommended\nconfiguration. SimuCore never carries the action out, approved or not.",
+    "operationId": "request_approval_api_v2_approvals_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Request Approval Api V2 Approvals Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v2/approvals/{request_id}/decision": {
+   "post": {
+    "tags": [
+     "security"
+    ],
+    "summary": "Decide",
+    "operationId": "decide_api_v2_approvals__request_id__decision_post",
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9a-f-]{36}$",
+       "title": "Request Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Decision"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Decide Api V2 Approvals  Request Id  Decision Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ActionRequest": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "apply_configuration",
+      "title": "Kind",
+      "default": "apply_configuration"
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title"
+     },
+     "source_ref": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Ref"
+     },
+     "details": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Details"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title"
+    ],
+    "title": "ActionRequest"
+   },
+   "AddServer": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "add_server",
+      "title": "Type",
+      "default": "add_server"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 60,
+      "title": "Name",
+      "default": "Virtual server"
+     },
+     "cores": {
+      "type": "integer",
+      "maximum": 128.0,
+      "minimum": 1.0,
+      "title": "Cores",
+      "default": 8
+     },
+     "services": {
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{1,60}$"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Services"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "services"
+    ],
+    "title": "AddServer",
+    "description": "8. A new application server, with replicas of some services on it."
+   },
+   "AnomalyContribution": {
+    "properties": {
+     "metric": {
+      "type": "string",
+      "title": "Metric"
+     },
+     "share": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Share",
+      "description": "Part of the anomaly score it explains"
+     },
+     "deviation": {
+      "type": "number",
+      "title": "Deviation",
+      "description": "Distance from normal, in units of the normal spread"
+     }
+    },
+    "type": "object",
+    "required": [
+     "metric",
+     "share",
+     "deviation"
+    ],
+    "title": "AnomalyContribution"
+   },
+   "AnomalyView": {
+    "properties": {
+     "score": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "description": "0.5 is the threshold"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "normal",
+       "unusual",
+       "abnormal"
+      ],
+      "title": "Level"
+     },
+     "condition": {
+      "type": "string",
+      "title": "Condition"
+     },
+     "since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Since",
+      "description": "When the anomaly was confirmed; null if it is not"
+     },
+     "contributions": {
+      "items": {
+       "$ref": "#/components/schemas/AnomalyContribution"
+      },
+      "type": "array",
+      "title": "Contributions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "level",
+     "condition",
+     "since",
+     "contributions"
+    ],
+    "title": "AnomalyView",
+    "description": "Isolation Forest, unsupervised: how unusual this moment is. Says nothing about the future."
+   },
+   "ComponentDisplay": {
+    "properties": {
+     "layer": {
+      "type": "string",
+      "title": "Layer",
+      "description": "Suggested horizontal plane, see catalogue.layers"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group",
+      "description": "Components that belong together: bank or platform"
+     },
+     "order": {
+      "type": "integer",
+      "title": "Order",
+      "description": "Stable position within the layer"
+     },
+     "size": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Size",
+      "description": "Importance"
+     },
+     "load": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Load",
+      "description": "How busy; null if unknown"
+     },
+     "attention": {
+      "type": "boolean",
+      "title": "Attention",
+      "description": "Should draw the eye"
+     }
+    },
+    "type": "object",
+    "required": [
+     "layer",
+     "group",
+     "order",
+     "size",
+     "attention"
+    ],
+    "title": "ComponentDisplay"
+   },
+   "ComponentType": {
+    "type": "string",
+    "enum": [
+     "microservice",
+     "database",
+     "server",
+     "network",
+     "load_balancer",
+     "gateway",
+     "monitoring"
+    ],
+    "title": "ComponentType"
+   },
+   "ComponentView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "type": {
+      "$ref": "#/components/schemas/ComponentType"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "criticality": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Criticality"
+     },
+     "status": {
+      "$ref": "#/components/schemas/Status"
+     },
+     "status_since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status Since"
+     },
+     "previous_status": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Status"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason",
+      "description": "Why it is in this status; empty when healthy"
+     },
+     "findings": {
+      "items": {
+       "$ref": "#/components/schemas/FindingView"
+      },
+      "type": "array",
+      "title": "Findings"
+     },
+     "root_causes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Root Causes",
+      "description": "Failed components that explain the trouble"
+     },
+     "metrics": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Metrics"
+     },
+     "data_quality": {
+      "type": "string",
+      "enum": [
+       "complete",
+       "partial",
+       "derived",
+       "none"
+      ],
+      "title": "Data Quality"
+     },
+     "attributes": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Attributes"
+     },
+     "dependencies": {
+      "$ref": "#/components/schemas/Dependencies"
+     },
+     "insight": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/InsightView"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Opinion of the AI service; null if none"
+     },
+     "impact": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ImpactView"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Failure propagation; null if not affected"
+     },
+     "display": {
+      "$ref": "#/components/schemas/ComponentDisplay"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "name",
+     "description",
+     "criticality",
+     "status",
+     "status_since",
+     "previous_status",
+     "reason",
+     "findings",
+     "root_causes",
+     "metrics",
+     "data_quality",
+     "attributes",
+     "dependencies",
+     "insight",
+     "impact",
+     "display"
+    ],
+    "title": "ComponentView"
+   },
+   "CpuOverload": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "cpu_overload",
+      "title": "Type",
+      "default": "cpu_overload"
+     },
+     "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,60}$",
+      "title": "Service"
+     },
+     "magnitude": {
+      "type": "number",
+      "maximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Magnitude"
+     },
+     "at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "At S",
+      "default": 0
+     },
+     "until_s": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 3600.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until S"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "service",
+     "magnitude"
+    ],
+    "title": "CpuOverload",
+    "description": "5. Something else burns the CPU of a service's process (magnitude 0..1)."
+   },
+   "DatabaseSlowdown": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "database_slowdown",
+      "title": "Type",
+      "default": "database_slowdown"
+     },
+     "latency_ms": {
+      "type": "number",
+      "maximum": 10000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Latency Ms"
+     },
+     "at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "At S",
+      "default": 0
+     },
+     "until_s": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 3600.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until S"
+     },
+     "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,60}$",
+      "title": "Service",
+      "default": "bank-database"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "latency_ms"
+    ],
+    "title": "DatabaseSlowdown",
+    "description": "3. The database answers more slowly: every query takes longer."
+   },
+   "Decision": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "approved",
+       "rejected",
+       "withdrawn"
+      ],
+      "title": "Status"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 1000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "Decision"
+   },
+   "Dependencies": {
+    "properties": {
+     "depends_on": {
+      "items": {
+       "$ref": "#/components/schemas/DependencyRef"
+      },
+      "type": "array",
+      "title": "Depends On"
+     },
+     "dependents": {
+      "items": {
+       "$ref": "#/components/schemas/DependencyRef"
+      },
+      "type": "array",
+      "title": "Dependents"
+     }
+    },
+    "type": "object",
+    "required": [
+     "depends_on",
+     "dependents"
+    ],
+    "title": "Dependencies"
+   },
+   "DependencyRef": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id",
+      "description": "The other component"
+     },
+     "link_id": {
+      "type": "string",
+      "title": "Link Id"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/LinkKind"
+     },
+     "mode": {
+      "type": "string",
+      "title": "Mode",
+      "description": "required, degradable, best_effort or structural"
+     },
+     "status": {
+      "$ref": "#/components/schemas/Status",
+      "description": "Status of the other component"
+     },
+     "link_status": {
+      "$ref": "#/components/schemas/Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "link_id",
+     "kind",
+     "mode",
+     "status",
+     "link_status"
+    ],
+    "title": "DependencyRef"
+   },
+   "Edge": {
+    "properties": {
+     "source": {
+      "type": "string",
+      "title": "Source",
+      "description": "Dependent node"
+     },
+     "target": {
+      "type": "string",
+      "title": "Target",
+      "description": "Dependency"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/EdgeKind"
+     },
+     "weight": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Weight",
+      "description": "Dependency strength / coupling"
+     }
+    },
+    "type": "object",
+    "required": [
+     "source",
+     "target",
+     "kind",
+     "weight"
+    ],
+    "title": "Edge"
+   },
+   "EdgeKind": {
+    "type": "string",
+    "enum": [
+     "calls",
+     "reads_writes",
+     "publishes",
+     "hosted_on",
+     "routes_through"
+    ],
+    "title": "EdgeKind"
+   },
+   "Explanation": {
+    "properties": {
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "method": {
+      "type": "string",
+      "title": "Method"
+     },
+     "factors": {
+      "items": {
+       "$ref": "#/components/schemas/ExplanationFactor"
+      },
+      "type": "array",
+      "title": "Factors"
+     },
+     "evidence": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "summary",
+     "method"
+    ],
+    "title": "Explanation"
+   },
+   "ExplanationFactor": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "contribution": {
+      "type": "number",
+      "title": "Contribution",
+      "description": "Signed contribution to the decision"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "contribution"
+    ],
+    "title": "ExplanationFactor"
+   },
+   "FindingView": {
+    "properties": {
+     "level": {
+      "type": "string",
+      "enum": [
+       "warning",
+       "overload",
+       "failure"
+      ],
+      "title": "Level"
+     },
+     "rule": {
+      "type": "string",
+      "title": "Rule"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "metric": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Metric"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     },
+     "threshold": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Threshold"
+     }
+    },
+    "type": "object",
+    "required": [
+     "level",
+     "rule",
+     "message"
+    ],
+    "title": "FindingView"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HealthStatus": {
+    "type": "string",
+    "enum": [
+     "healthy",
+     "degraded",
+     "critical",
+     "down",
+     "unknown"
+    ],
+    "title": "HealthStatus"
+   },
+   "ImpactView": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "origin",
+       "confirmed",
+       "predicted"
+      ],
+      "title": "Role",
+      "description": "origin: a failure nothing else explains; confirmed: affected, and its own measurements show trouble; predicted: affected according to the graph only"
+     },
+     "impact": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Impact",
+      "description": "Estimated share of its work that fails"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "failed",
+       "severe",
+       "high",
+       "moderate",
+       "low"
+      ],
+      "title": "Level"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score",
+      "description": "impact x criticality, 0..5"
+     },
+     "steps": {
+      "type": "integer",
+      "title": "Steps",
+      "description": "Dependencies between it and the failure"
+     },
+     "chain": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Chain",
+      "description": "Ids from the failure to this component"
+     },
+     "links": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Links",
+      "description": "The dependencies along the chain"
+     },
+     "origins": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Origins",
+      "description": "Failures that reach it, strongest first"
+     }
+    },
+    "type": "object",
+    "required": [
+     "role",
+     "impact",
+     "level",
+     "score",
+     "steps",
+     "chain",
+     "links",
+     "origins"
+    ],
+    "title": "ImpactView",
+    "description": "Failure propagation: what the current failures may do to this component (weighted BFS over\nthe dependency graph). An estimate, unless ``role`` is origin or confirmed."
+   },
+   "ImpactedNode": {
+    "properties": {
+     "node_id": {
+      "type": "string",
+      "title": "Node Id"
+     },
+     "impact": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Impact"
+     },
+     "depth": {
+      "type": "integer",
+      "title": "Depth"
+     },
+     "path": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Path",
+      "description": "Propagation path from origin to this node"
+     },
+     "criticality": {
+      "type": "integer",
+      "title": "Criticality"
+     }
+    },
+    "type": "object",
+    "required": [
+     "node_id",
+     "impact",
+     "depth",
+     "path",
+     "criticality"
+    ],
+    "title": "ImpactedNode"
+   },
+   "InsightView": {
+    "properties": {
+     "assessed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Assessed At"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "anomaly": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AnomalyView"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "anomaly_reason": {
+      "type": "string",
+      "title": "Anomaly Reason",
+      "description": "Why there is no anomaly score"
+     },
+     "risks": {
+      "items": {
+       "$ref": "#/components/schemas/RiskView"
+      },
+      "type": "array",
+      "title": "Risks"
+     },
+     "risk_reason": {
+      "type": "string",
+      "title": "Risk Reason",
+      "description": "Why there is no prediction"
+     },
+     "warnings": {
+      "items": {
+       "$ref": "#/components/schemas/PredictiveWarning"
+      },
+      "type": "array",
+      "title": "Warnings"
+     },
+     "reasons": {
+      "items": {
+       "$ref": "#/components/schemas/RiskReason"
+      },
+      "type": "array",
+      "title": "Reasons"
+     }
+    },
+    "type": "object",
+    "required": [
+     "assessed_at",
+     "model",
+     "anomaly",
+     "anomaly_reason",
+     "risks",
+     "risk_reason",
+     "warnings",
+     "reasons"
+    ],
+    "title": "InsightView",
+    "description": "What the AI service thinks. Never part of the status."
+   },
+   "LinkDisplay": {
+    "properties": {
+     "flow": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Flow",
+      "description": "Traffic on a logarithmic scale; 0 = none"
+     },
+     "attention": {
+      "type": "boolean",
+      "title": "Attention"
+     },
+     "propagation": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Propagation",
+      "description": "Impact a current failure carries along it; 0 = none",
+      "default": 0
+     },
+     "propagation_step": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Propagation Step",
+      "description": "Its place in the chain, from 1"
+     }
+    },
+    "type": "object",
+    "required": [
+     "flow",
+     "attention"
+    ],
+    "title": "LinkDisplay"
+   },
+   "LinkKind": {
+    "type": "string",
+    "enum": [
+     "calls",
+     "routes_to",
+     "stores_in",
+     "hosted_on",
+     "connected_to",
+     "monitors"
+    ],
+    "title": "LinkKind"
+   },
+   "LinkView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source",
+      "description": "The component that depends"
+     },
+     "target": {
+      "type": "string",
+      "title": "Target",
+      "description": "The component depended on"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/LinkKind"
+     },
+     "mode": {
+      "type": "string",
+      "title": "Mode"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     },
+     "purpose": {
+      "type": "string",
+      "title": "Purpose"
+     },
+     "status": {
+      "$ref": "#/components/schemas/Status"
+     },
+     "status_since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status Since"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "description": "Traffic was seen in the last seconds"
+     },
+     "metrics": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Metrics"
+     },
+     "data_quality": {
+      "type": "string",
+      "enum": [
+       "complete",
+       "partial",
+       "derived",
+       "none"
+      ],
+      "title": "Data Quality"
+     },
+     "display": {
+      "$ref": "#/components/schemas/LinkDisplay"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "source",
+     "target",
+     "kind",
+     "mode",
+     "weight",
+     "purpose",
+     "status",
+     "status_since",
+     "reason",
+     "active",
+     "metrics",
+     "data_quality",
+     "display"
+    ],
+    "title": "LinkView"
+   },
+   "LoadIncrease": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "load_increase",
+      "title": "Type",
+      "default": "load_increase"
+     },
+     "factor": {
+      "type": "number",
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Factor"
+     },
+     "at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "At S",
+      "default": 0
+     },
+     "ramp_s": {
+      "type": "number",
+      "maximum": 600.0,
+      "minimum": 0.0,
+      "title": "Ramp S",
+      "default": 0
+     },
+     "service": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,60}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Service"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "factor"
+    ],
+    "title": "LoadIncrease",
+    "description": "2. A sudden increase in requests, from all clients or to one service."
+   },
+   "Login": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.@-]{2,64}$",
+      "title": "Username"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "Login"
+   },
+   "MemoryExhaustion": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "memory_exhaustion",
+      "title": "Type",
+      "default": "memory_exhaustion"
+     },
+     "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,60}$",
+      "title": "Service"
+     },
+     "magnitude": {
+      "type": "number",
+      "maximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Magnitude",
+      "default": 1.0
+     },
+     "leak_mb_per_s": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Leak Mb Per S"
+     },
+     "at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "At S",
+      "default": 0
+     },
+     "until_s": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 3600.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until S"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "service"
+    ],
+    "title": "MemoryExhaustion",
+    "description": "6. A service's memory fills: at once to a share of its budget, or by a leak."
+   },
+   "NetworkCongestion": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "network_congestion",
+      "title": "Type",
+      "default": "network_congestion"
+     },
+     "latency_ms": {
+      "type": "number",
+      "maximum": 5000.0,
+      "minimum": 0.0,
+      "title": "Latency Ms"
+     },
+     "loss": {
+      "type": "number",
+      "maximum": 0.5,
+      "minimum": 0.0,
+      "title": "Loss",
+      "default": 0
+     },
+     "at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "At S",
+      "default": 0
+     },
+     "until_s": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 3600.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until S"
+     },
+     "link": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+->[a-z0-9-]+$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Link"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "latency_ms"
+    ],
+    "title": "NetworkCongestion",
+    "description": "7. The network between services is congested: extra delay and lost packets."
+   },
+   "NewUser": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.@-]{2,64}$",
+      "title": "Username"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 12,
+      "title": "Password"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "viewer",
+       "operator",
+       "engineer",
+       "admin"
+      ],
+      "title": "Role",
+      "default": "viewer"
+     },
+     "display_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 100
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "NewUser"
+   },
+   "Node": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/NodeKind"
+     },
+     "layer": {
+      "$ref": "#/components/schemas/NodeLayer"
+     },
+     "criticality": {
+      "type": "integer",
+      "maximum": 5.0,
+      "minimum": 1.0,
+      "title": "Criticality",
+      "description": "Business criticality, 5 = highest"
+     },
+     "capacity": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Capacity"
+     },
+     "attributes": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Attributes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "kind",
+     "layer",
+     "criticality"
+    ],
+    "title": "Node"
+   },
+   "NodeDetail": {
+    "properties": {
+     "node": {
+      "$ref": "#/components/schemas/Node"
+     },
+     "state": {
+      "$ref": "#/components/schemas/NodeState"
+     },
+     "dependencies": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Dependencies"
+     },
+     "dependents": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Dependents"
+     }
+    },
+    "type": "object",
+    "required": [
+     "node",
+     "state",
+     "dependencies",
+     "dependents"
+    ],
+    "title": "NodeDetail"
+   },
+   "NodeKind": {
+    "type": "string",
+    "enum": [
+     "gateway",
+     "service",
+     "database",
+     "cache",
+     "queue",
+     "server",
+     "load_balancer",
+     "firewall",
+     "switch",
+     "external"
+    ],
+    "title": "NodeKind"
+   },
+   "NodeLayer": {
+    "type": "string",
+    "enum": [
+     "edge",
+     "application",
+     "data",
+     "compute",
+     "network"
+    ],
+    "title": "NodeLayer"
+   },
+   "NodeState": {
+    "properties": {
+     "node_id": {
+      "type": "string",
+      "title": "Node Id"
+     },
+     "status": {
+      "$ref": "#/components/schemas/HealthStatus",
+      "default": "unknown"
+     },
+     "metrics": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Metrics"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "node_id"
+    ],
+    "title": "NodeState"
+   },
+   "OptimizeRequest": {
+    "properties": {
+     "peak_factor": {
+      "type": "number",
+      "maximum": 10.0,
+      "minimum": 1.0,
+      "title": "Peak Factor",
+      "default": 3.0
+     },
+     "max_cost": {
+      "type": "number",
+      "maximum": 1000000.0,
+      "minimum": 50.0,
+      "title": "Max Cost",
+      "default": 2500
+     },
+     "min_availability": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.5,
+      "title": "Min Availability",
+      "default": 0.99
+     },
+     "pop_size": {
+      "type": "integer",
+      "maximum": 100.0,
+      "minimum": 8.0,
+      "title": "Pop Size",
+      "default": 24
+     },
+     "generations": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Generations",
+      "default": 10
+     },
+     "seed": {
+      "type": "integer",
+      "maximum": 2147483648.0,
+      "minimum": 0.0,
+      "title": "Seed",
+      "default": 7
+     },
+     "duration_s": {
+      "type": "number",
+      "maximum": 120.0,
+      "minimum": 20.0,
+      "title": "Duration S",
+      "default": 40
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "OptimizeRequest"
+   },
+   "PredictiveWarning": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "target": {
+      "type": "string",
+      "enum": [
+       "degradation",
+       "failure"
+      ],
+      "title": "Target"
+     },
+     "probability": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Probability",
+      "description": "When the warning opened"
+     },
+     "peak": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Peak"
+     },
+     "opened_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Opened At"
+     },
+     "horizon_s": {
+      "type": "integer",
+      "title": "Horizon S"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "target",
+     "probability",
+     "peak",
+     "opened_at",
+     "horizon_s"
+    ],
+    "title": "PredictiveWarning"
+   },
+   "PropagationRequest": {
+    "properties": {
+     "failed_nodes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "minItems": 1,
+      "title": "Failed Nodes"
+     },
+     "initial_impact": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Initial Impact",
+      "default": 1.0
+     },
+     "decay": {
+      "type": "number",
+      "maximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Decay",
+      "default": 0.9
+     },
+     "threshold": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Threshold",
+      "default": 0.05
+     }
+    },
+    "type": "object",
+    "required": [
+     "failed_nodes"
+    ],
+    "title": "PropagationRequest"
+   },
+   "PropagationResponse": {
+    "properties": {
+     "result": {
+      "$ref": "#/components/schemas/PropagationResult"
+     },
+     "explanation": {
+      "$ref": "#/components/schemas/Explanation"
+     }
+    },
+    "type": "object",
+    "required": [
+     "result",
+     "explanation"
+    ],
+    "title": "PropagationResponse"
+   },
+   "PropagationResult": {
+    "properties": {
+     "origin": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Origin"
+     },
+     "method": {
+      "type": "string",
+      "title": "Method",
+      "default": "weighted_bfs"
+     },
+     "impacted": {
+      "items": {
+       "$ref": "#/components/schemas/ImpactedNode"
+      },
+      "type": "array",
+      "title": "Impacted"
+     },
+     "business_impact": {
+      "type": "number",
+      "title": "Business Impact",
+      "description": "Sum of impact x criticality over impacted nodes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "origin",
+     "impacted",
+     "business_impact"
+    ],
+    "title": "PropagationResult"
+   },
+   "PropagationSummary": {
+    "properties": {
+     "origins": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Origins"
+     },
+     "since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Since"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "none",
+       "low",
+       "moderate",
+       "high",
+       "severe"
+      ],
+      "title": "Level"
+     },
+     "affected": {
+      "type": "integer",
+      "title": "Affected",
+      "description": "Components at least moderately affected"
+     },
+     "affected_severe": {
+      "type": "integer",
+      "title": "Affected Severe"
+     },
+     "expected_affected": {
+      "type": "number",
+      "title": "Expected Affected",
+      "description": "Sum of the impacts"
+     },
+     "business_impact": {
+      "type": "number",
+      "title": "Business Impact"
+     },
+     "event_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Event Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "origins",
+     "since",
+     "level",
+     "affected",
+     "affected_severe",
+     "expected_affected",
+     "business_impact",
+     "event_id"
+    ],
+    "title": "PropagationSummary"
+   },
+   "ResourceChange": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "resource_change",
+      "title": "Type",
+      "default": "resource_change"
+     },
+     "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,60}$",
+      "title": "Service"
+     },
+     "slots": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 10000.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Slots"
+     },
+     "replicas": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 50.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Replicas"
+     },
+     "mem_limit_mb": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 65536.0,
+        "minimum": 32.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mem Limit Mb"
+     },
+     "host_cores": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 128.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Host Cores"
+     },
+     "queue_limit": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Queue Limit"
+     },
+     "cpu_share": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cpu Share"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "service"
+    ],
+    "title": "ResourceChange",
+    "description": "9. Different resources for a service: worker slots, replicas, memory budget."
+   },
+   "RiskReason": {
+    "properties": {
+     "metric": {
+      "type": "string",
+      "title": "Metric"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "contribution": {
+      "type": "number",
+      "title": "Contribution",
+      "description": "Log-odds; positive raises the risk"
+     }
+    },
+    "type": "object",
+    "required": [
+     "metric",
+     "text",
+     "contribution"
+    ],
+    "title": "RiskReason"
+   },
+   "RiskView": {
+    "properties": {
+     "target": {
+      "type": "string",
+      "enum": [
+       "degradation",
+       "failure"
+      ],
+      "title": "Target"
+     },
+     "probability": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Probability",
+      "description": "null: present or just over"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "low",
+       "elevated",
+       "high",
+       "present",
+       "recovering"
+      ],
+      "title": "Level"
+     },
+     "horizon_s": {
+      "type": "integer",
+      "title": "Horizon S"
+     }
+    },
+    "type": "object",
+    "required": [
+     "target",
+     "probability",
+     "level",
+     "horizon_s"
+    ],
+    "title": "RiskView",
+    "description": "XGBoost, supervised: probability that the target occurs within the horizon. Calibrated on\nsynthetic data."
+   },
+   "Scenario": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Name",
+      "default": "What-if"
+     },
+     "changes": {
+      "items": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/ServiceFailure"
+        },
+        {
+         "$ref": "#/components/schemas/LoadIncrease"
+        },
+        {
+         "$ref": "#/components/schemas/DatabaseSlowdown"
+        },
+        {
+         "$ref": "#/components/schemas/ServiceLatency"
+        },
+        {
+         "$ref": "#/components/schemas/CpuOverload"
+        },
+        {
+         "$ref": "#/components/schemas/MemoryExhaustion"
+        },
+        {
+         "$ref": "#/components/schemas/NetworkCongestion"
+        },
+        {
+         "$ref": "#/components/schemas/AddServer"
+        },
+        {
+         "$ref": "#/components/schemas/ResourceChange"
+        },
+        {
+         "$ref": "#/components/schemas/ServiceRecovery"
+        }
+       ],
+       "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+         "add_server": "#/components/schemas/AddServer",
+         "cpu_overload": "#/components/schemas/CpuOverload",
+         "database_slowdown": "#/components/schemas/DatabaseSlowdown",
+         "load_increase": "#/components/schemas/LoadIncrease",
+         "memory_exhaustion": "#/components/schemas/MemoryExhaustion",
+         "network_congestion": "#/components/schemas/NetworkCongestion",
+         "resource_change": "#/components/schemas/ResourceChange",
+         "service_failure": "#/components/schemas/ServiceFailure",
+         "service_latency": "#/components/schemas/ServiceLatency",
+         "service_recovery": "#/components/schemas/ServiceRecovery"
+        }
+       }
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Changes"
+     },
+     "baseline_changes": {
+      "items": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/ServiceFailure"
+        },
+        {
+         "$ref": "#/components/schemas/LoadIncrease"
+        },
+        {
+         "$ref": "#/components/schemas/DatabaseSlowdown"
+        },
+        {
+         "$ref": "#/components/schemas/ServiceLatency"
+        },
+        {
+         "$ref": "#/components/schemas/CpuOverload"
+        },
+        {
+         "$ref": "#/components/schemas/MemoryExhaustion"
+        },
+        {
+         "$ref": "#/components/schemas/NetworkCongestion"
+        },
+        {
+         "$ref": "#/components/schemas/AddServer"
+        },
+        {
+         "$ref": "#/components/schemas/ResourceChange"
+        },
+        {
+         "$ref": "#/components/schemas/ServiceRecovery"
+        }
+       ],
+       "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+         "add_server": "#/components/schemas/AddServer",
+         "cpu_overload": "#/components/schemas/CpuOverload",
+         "database_slowdown": "#/components/schemas/DatabaseSlowdown",
+         "load_increase": "#/components/schemas/LoadIncrease",
+         "memory_exhaustion": "#/components/schemas/MemoryExhaustion",
+         "network_congestion": "#/components/schemas/NetworkCongestion",
+         "resource_change": "#/components/schemas/ResourceChange",
+         "service_failure": "#/components/schemas/ServiceFailure",
+         "service_latency": "#/components/schemas/ServiceLatency",
+         "service_recovery": "#/components/schemas/ServiceRecovery"
+        }
+       }
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Baseline Changes"
+     },
+     "duration_s": {
+      "type": "number",
+      "maximum": 900.0,
+      "minimum": 10.0,
+      "title": "Duration S",
+      "default": 120
+     },
+     "warmup_s": {
+      "type": "number",
+      "maximum": 120.0,
+      "minimum": 0.0,
+      "title": "Warmup S",
+      "default": 10
+     },
+     "seed": {
+      "type": "integer",
+      "maximum": 2147483648.0,
+      "minimum": 0.0,
+      "title": "Seed",
+      "default": 7
+     },
+     "bucket_s": {
+      "type": "number",
+      "maximum": 30.0,
+      "minimum": 0.5,
+      "title": "Bucket S",
+      "default": 2
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "Scenario"
+   },
+   "ServiceFailure": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "service_failure",
+      "title": "Type",
+      "default": "service_failure"
+     },
+     "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,60}$",
+      "title": "Service"
+     },
+     "at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "At S",
+      "default": 0
+     },
+     "until_s": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 3600.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until S"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "crash",
+       "downtime"
+      ],
+      "title": "Kind",
+      "default": "crash"
+     },
+     "replica": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 49.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Replica"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "service"
+    ],
+    "title": "ServiceFailure",
+    "description": "1. A banking service fails: it crashes (connections refused) or refuses all work (503)."
+   },
+   "ServiceLatency": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "service_latency",
+      "title": "Type",
+      "default": "service_latency"
+     },
+     "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,60}$",
+      "title": "Service"
+     },
+     "latency_ms": {
+      "type": "number",
+      "maximum": 10000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Latency Ms"
+     },
+     "jitter": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Jitter",
+      "default": 0.2
+     },
+     "at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "At S",
+      "default": 0
+     },
+     "until_s": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 3600.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until S"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "service",
+     "latency_ms"
+    ],
+    "title": "ServiceLatency",
+    "description": "4. A service, e.g. the payment gateway, answers more slowly."
+   },
+   "ServiceRecovery": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "service_recovery",
+      "title": "Type",
+      "default": "service_recovery"
+     },
+     "service": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,60}$",
+      "title": "Service"
+     },
+     "down_at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "Down At S",
+      "default": 10
+     },
+     "up_at_s": {
+      "type": "number",
+      "maximum": 3600.0,
+      "minimum": 0.0,
+      "title": "Up At S",
+      "default": 40
+     },
+     "startup_s": {
+      "type": "number",
+      "maximum": 120.0,
+      "minimum": 0.0,
+      "title": "Startup S",
+      "default": 2.0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "service"
+    ],
+    "title": "ServiceRecovery",
+    "description": "10. A service fails and is started again; callers recover through their circuit breakers."
+   },
+   "Status": {
+    "type": "string",
+    "enum": [
+     "healthy",
+     "warning",
+     "overloaded",
+     "failed",
+     "recovering",
+     "unknown"
+    ],
+    "title": "Status"
+   },
+   "Summary": {
+    "properties": {
+     "overall": {
+      "$ref": "#/components/schemas/Status",
+      "description": "Worst status among the bank's components"
+     },
+     "components": {
+      "type": "integer",
+      "title": "Components"
+     },
+     "by_status": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "propertyNames": {
+       "$ref": "#/components/schemas/Status"
+      },
+      "type": "object",
+      "title": "By Status"
+     },
+     "by_type": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "propertyNames": {
+       "$ref": "#/components/schemas/ComponentType"
+      },
+      "type": "object",
+      "title": "By Type"
+     },
+     "links": {
+      "type": "integer",
+      "title": "Links"
+     },
+     "links_failed": {
+      "type": "integer",
+      "title": "Links Failed"
+     },
+     "needs_attention": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Needs Attention",
+      "description": "Ids, most serious first"
+     },
+     "ai": {
+      "type": "string",
+      "enum": [
+       "live",
+       "absent"
+      ],
+      "title": "Ai",
+      "description": "Does the AI service report?"
+     },
+     "anomalies": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Anomalies",
+      "description": "Ids with a confirmed anomaly"
+     },
+     "predicted": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Predicted",
+      "description": "Ids with a predictive warning"
+     },
+     "propagation": {
+      "$ref": "#/components/schemas/PropagationSummary"
+     }
+    },
+    "type": "object",
+    "required": [
+     "overall",
+     "components",
+     "by_status",
+     "by_type",
+     "links",
+     "links_failed",
+     "needs_attention",
+     "ai",
+     "anomalies",
+     "predicted",
+     "propagation"
+    ],
+    "title": "Summary"
+   },
+   "Topology": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version",
+      "default": 1
+     },
+     "nodes": {
+      "items": {
+       "$ref": "#/components/schemas/Node"
+      },
+      "type": "array",
+      "title": "Nodes"
+     },
+     "edges": {
+      "items": {
+       "$ref": "#/components/schemas/Edge"
+      },
+      "type": "array",
+      "title": "Edges"
+     }
+    },
+    "type": "object",
+    "required": [
+     "nodes",
+     "edges"
+    ],
+    "title": "Topology"
+   },
+   "TwinMeta": {
+    "properties": {
+     "api_version": {
+      "type": "string",
+      "title": "Api Version",
+      "default": "2.0"
+     },
+     "twin_id": {
+      "type": "string",
+      "title": "Twin Id",
+      "default": "simucore-bank"
+     },
+     "run_id": {
+      "type": "string",
+      "title": "Run Id",
+      "description": "Changes when the twin process restarts"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version",
+      "description": "Grows with every change"
+     },
+     "structure_version": {
+      "type": "integer",
+      "title": "Structure Version",
+      "description": "Grows when components or links are added/removed"
+     },
+     "sync": {
+      "type": "string",
+      "enum": [
+       "live",
+       "stale",
+       "waiting"
+      ],
+      "title": "Sync"
+     },
+     "origin": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "measured",
+         "synthetic"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Origin"
+     },
+     "last_observation_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Observation At",
+      "description": "When the values shown were measured"
+     },
+     "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Generated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "version",
+     "structure_version",
+     "sync",
+     "origin",
+     "last_observation_at",
+     "generated_at"
+    ],
+    "title": "TwinMeta"
+   },
+   "TwinSnapshot": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "summary": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Summary"
+     },
+     "states": {
+      "items": {
+       "$ref": "#/components/schemas/NodeState"
+      },
+      "type": "array",
+      "title": "States"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "summary",
+     "states"
+    ],
+    "title": "TwinSnapshot"
+   },
+   "TwinView": {
+    "properties": {
+     "meta": {
+      "$ref": "#/components/schemas/TwinMeta"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/Summary"
+     },
+     "components": {
+      "items": {
+       "$ref": "#/components/schemas/ComponentView"
+      },
+      "type": "array",
+      "title": "Components"
+     },
+     "links": {
+      "items": {
+       "$ref": "#/components/schemas/LinkView"
+      },
+      "type": "array",
+      "title": "Links"
+     }
+    },
+    "type": "object",
+    "required": [
+     "meta",
+     "summary",
+     "components",
+     "links"
+    ],
+    "title": "TwinView"
+   },
+   "UserChange": {
+    "properties": {
+     "role": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "viewer",
+         "operator",
+         "engineer",
+         "admin"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     },
+     "active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "UserChange"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

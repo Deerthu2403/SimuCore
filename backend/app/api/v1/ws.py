@@ -6,6 +6,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.core.events import Topics
 from app.domain.contracts import TwinDelta
+from app.security.auth import websocket_user
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -13,6 +14,9 @@ log = logging.getLogger(__name__)
 
 @router.websocket("/ws/twin")
 async def twin_stream(ws: WebSocket) -> None:
+    if await websocket_user(ws) is None:
+        await ws.close(1008)
+        return
     await ws.accept()
     app = ws.app
     state = app.state.twin_state

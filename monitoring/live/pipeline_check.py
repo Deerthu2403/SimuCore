@@ -34,6 +34,9 @@ import httpx
 import psutil
 import websockets
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from simucore_session import alogin, ws_headers  # noqa: E402
+
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parent
 BANK = ROOT / "banking-sim"
@@ -49,9 +52,19 @@ REQUIRED = ["cpu_pct", "mem_pct", "latency_ms", "rps", "error_rate", "net_rx_bps
             "db_response_ms", "active_connections", "availability", "queue_length"]
 PW = {k: secrets.token_hex(16) for k in (
     "POSTGRES_PASSWORD", "GRAFANA_DB_PASSWORD", "GRAFANA_ADMIN_PASSWORD", "MONITOR_DB_PASSWORD",
-    "EXPORTER_DB_PASSWORD", "TWIN_DB_PASSWORD", "AI_DB_PASSWORD")}
+    "EXPORTER_DB_PASSWORD", "TWIN_DB_PASSWORD", "AI_DB_PASSWORD", "SIMUCORE_AUTH_SECRET",
+    "SIMUCORE_ADMIN_PASSWORD")}
+PW["SIMUCORE_ADMIN_USER"] = "admin"
 WINDOW = 12.0  # rate window plus a tick: how long a steady state needs to fill the window
 CHECKS: list[tuple] = []
+
+
+async def backend_up() -> bool:
+    try:
+        async with httpx.AsyncClient(trust_env=False, timeout=3) as h:
+            return (await h.get(f"{BACKEND}/api/v1/ready")).status_code == 200
+    except httpx.HTTPError:
+        return False
 
 
 def check(code: str, title: str):
@@ -858,11 +871,13 @@ async def f08(lab: Lab) -> dict:
         assert {"net_rx_bps", "db_response_ms", "active_connections", "queue_length",
                 "latency_ms"} <= set(m), m
         assert near(m["rps"], 8, 0.15), m["rps"]
-    async with websockets.connect("ws://127.0.0.1:8080/ws/twin", max_size=2**22) as ws:
+    async with websockets.connect("ws://127.0.0.1:8080/ws/twin", max_size=2**22,
+                                  additional_headers=ws_headers(lab.http)) as ws:
         snap = json.loads(await ws.recv())
     assert snap["source"] == "monitoring" and snap["origin"] == "measured"
     async with websockets.connect("ws://127.0.0.1:8080/monitoring/ws/metrics", max_size=2**23,
-                                  origin="http://localhost:8080") as ws:
+                                  origin="http://localhost:8080",
+                                  additional_headers=ws_headers(lab.http)) as ws:
         assert json.loads(await ws.recv())["overview"]["services"] == 8  # what the browser uses
 
     await asyncio.to_thread(lab.ctl, "kill", "payment")
@@ -1084,6 +1099,8 @@ async def main() -> int:
             lab.compose("up", "-d", "--build")
             await asyncio.to_thread(lab.ctl, "up")
             lab.load_key()
+            await lab.until("backend up", backend_up, 120)
+            await alogin(lab.http, override=PW)  # the backend needs a session (Phase 10)
             direct = await start_local(lab, 8201, "direct")
             await lab.quiet(120)
             print("environment ready", flush=True)

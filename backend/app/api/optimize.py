@@ -9,17 +9,20 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from app.digital_twin.history import HistoryUnavailable
 from app.optimize import report
 from app.optimize.problem import PRICES, Settings
 from app.optimize.service import Busy, Optimizer
+from app.security.auth import require
 from app.whatif.service import Busy as WhatIfBusy
 from app.whatif.service import WhatIfService
 
-router = APIRouter(prefix="/api/v2", tags=["optimisation and self-calibration"])
+router = APIRouter(prefix="/api/v2", tags=["optimisation and self-calibration"],
+                   dependencies=[Depends(require("viewer"))])
+OPERATOR = [Depends(require("operator"))]
 def RunId():  # noqa: N802 - a new Path per parameter: FastAPI binds one to its first name
     return Path(pattern=r"^[0-9a-f-]{36}$")
 
@@ -88,7 +91,7 @@ async def model() -> dict:
     }
 
 
-@router.post("/optimize")
+@router.post("/optimize", dependencies=OPERATOR)
 async def start(request: Request, body: OptimizeRequest) -> dict:
     """Starts an optimisation. Recommendations only: nothing is applied to the bank."""
     s = Settings(
@@ -203,7 +206,7 @@ async def calibration(request: Request) -> dict:
     }
 
 
-@router.post("/whatif/calibration/cycle")
+@router.post("/whatif/calibration/cycle", dependencies=OPERATOR)
 async def cycle(request: Request, seconds: float = Query(20, ge=2, le=120)) -> dict:
     """Runs one self-calibration cycle now: predicted against measured, RLS update. It changes
     only the simulation model, never the bank."""

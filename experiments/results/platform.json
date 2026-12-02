@@ -1,0 +1,33 @@
+{
+ "sign_in_ms": 573.5,
+ "twin_direct": {
+  "n": 200,
+  "p50_ms": 5.34,
+  "p95_ms": 20.87,
+  "max_ms": 39.63
+ },
+ "twin_through_nginx": {
+  "n": 200,
+  "p50_ms": 5.85,
+  "p95_ms": 27.27,
+  "max_ms": 87.58
+ },
+ "component": {
+  "n": 200,
+  "p50_ms": 3.75,
+  "p95_ms": 4.92,
+  "max_ms": 7.38
+ },
+ "monitoring_through_nginx": {
+  "n": 100,
+  "p50_ms": 4.97,
+  "p95_ms": 5.77,
+  "max_ms": 6.62
+ },
+ "websocket": {
+  "first_snapshot_ms": 46.2,
+  "snapshot_type": "snapshot",
+  "deltas_per_s": 1.02,
+  "delta_bytes_median": 31819
+ }
+}

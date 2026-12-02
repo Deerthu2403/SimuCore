@@ -1,3 +1,7 @@
+import os
+
+# functional tests run without sign-in; tests/test_security.py switches it on
+os.environ.setdefault("SIMUCORE_AUTH_ENABLED", "false")
 import pytest
 from fastapi.testclient import TestClient
 

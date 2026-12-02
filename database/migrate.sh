@@ -56,6 +56,13 @@ GRANT UPDATE (closed_at, outcome) ON propagation_event TO twin_writer;
 GRANT SELECT, INSERT ON whatif_run TO twin_writer;
 GRANT SELECT, INSERT ON optimization_result, calibration_event TO twin_writer;
 GRANT EXECUTE ON FUNCTION prune_twin_history(integer) TO twin_writer;
+-- Sign-in, audit trail and approvals (Phase 10). The audit trail is append-only for everyone.
+GRANT SELECT, INSERT ON app_user TO twin_writer;
+GRANT UPDATE (role, active, last_login, password_hash, display_name) ON app_user TO twin_writer;
+GRANT SELECT, INSERT ON audit_log TO twin_writer;
+GRANT USAGE ON SEQUENCE audit_log_id_seq TO twin_writer;
+GRANT SELECT, INSERT ON action_request TO twin_writer;
+GRANT UPDATE (status, decided_by, decided_at, decision_note) ON action_request TO twin_writer;
 
 -- The AI service records its own opinions. It cannot see measurements in the database (it gets them
 -- from the monitoring stream), nor change what others recorded.

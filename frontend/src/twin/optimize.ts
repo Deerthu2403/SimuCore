@@ -192,3 +192,54 @@ export async function calibrateNow(): Promise<void> {
     useOptimize.setState({ cycling: false });
   }
 }
+
+// ------------------------------------------------------------------ approvals, audit
+export interface ApprovalRequest {
+  id: string; created_at: string; requested_by: string; kind: string; title: string; source_ref: string | null;
+  details: Record<string, unknown>; status: "pending" | "approved" | "rejected" | "withdrawn";
+  decided_by: string | null; decided_at: string | null; decision_note: string | null;
+}
+export interface AuditEntry {
+  ts: string; actor: string; role: string | null; action: string; target: string | null; outcome: string | null; request_id: string | null;
+}
+
+interface Governance { approvals: ApprovalRequest[]; audit: AuditEntry[]; note: string | null }
+export const useGovernance = create<Governance>(() => ({ approvals: [], audit: [], note: null }));
+
+export async function loadApprovals(): Promise<void> {
+  try { useGovernance.setState({ approvals: await call<ApprovalRequest[]>("/approvals") }); } catch { /* shown empty */ }
+}
+
+export async function loadAudit(): Promise<void> {
+  try { useGovernance.setState({ audit: await call<AuditEntry[]>("/audit?limit=40") }); } catch { /* not allowed */ }
+}
+
+/** Asks for a human decision on applying a recommended configuration. Nothing is applied either way. */
+export async function requestApproval(r: Recommendation, o: Optimization): Promise<void> {
+  try {
+    await call("/approvals", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: `Apply the ${r.priority} configuration (optimisation ${o.id.slice(0, 8)})`,
+        source_ref: `${o.id}:${r.priority}`,
+        details: { objectives: r.objectives, differences: r.differences, config: r.config },
+      }),
+    });
+    useGovernance.setState({ note: "Approval requested. An administrator other than you decides; nothing is applied by SimuCore." });
+    await loadApprovals();
+  } catch (e) {
+    useGovernance.setState({ note: `Request failed: ${(e as Error).message}` });
+  }
+}
+
+export async function decide(id: string, status: "approved" | "rejected" | "withdrawn", note: string): Promise<void> {
+  try {
+    await call(`/approvals/${id}/decision`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status, note: note || null }),
+    });
+    useGovernance.setState({ note: status === "approved" ? "Approved and recorded. The change itself is made by people, outside SimuCore." : `Request ${status}.` });
+  } catch (e) {
+    useGovernance.setState({ note: `Decision failed: ${(e as Error).message}` });
+  }
+  await loadApprovals();
+}

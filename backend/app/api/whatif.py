@@ -4,16 +4,19 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Path, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
 
 from app.digital_twin.history import HistoryUnavailable
+from app.security.auth import require
 from app.whatif import compare, scenarios
 from app.whatif.engine import TooLarge
 from app.whatif.scenarios import Scenario
 from app.whatif.service import Busy, WhatIfService
 from app.whatif.state import from_twin
 
-router = APIRouter(prefix="/api/v2/whatif", tags=["what-if simulation"])
+router = APIRouter(prefix="/api/v2/whatif", tags=["what-if simulation"],
+                   dependencies=[Depends(require("viewer"))])
+OPERATOR = [Depends(require("operator"))]
 RunId = Path(pattern=r"^[0-9a-f-]{36}$")
 
 
@@ -56,7 +59,7 @@ async def virtual_state(request: Request) -> dict:
     return {"calibrated": False, "calibrated_at": None, **from_twin(twin).view()}
 
 
-@router.post("/calibrate")
+@router.post("/calibrate", dependencies=OPERATOR)
 async def calibrate(request: Request, seconds: float = Query(20, ge=2, le=120)) -> dict:
     """Averages the twin's measurements for ``seconds`` and fits the model to them. Reads only."""
     twin, svc = _twin(request), _service(request)
@@ -67,7 +70,7 @@ async def calibrate(request: Request, seconds: float = Query(20, ge=2, le=120)) 
     return {"calibrated": True, "calibrated_at": svc.state_at, **st.view()}
 
 
-@router.post("/run")
+@router.post("/run", dependencies=OPERATOR)
 async def simulate(request: Request, scenario: Scenario) -> dict:
     """Simulates the baseline and the scenario on the virtual state and compares them. The result
     is stored; the bank and the twin are not changed."""

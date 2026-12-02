@@ -7,9 +7,10 @@ from app.domain.models import Node, NodeState, Topology
 from app.domain.topology import TopologyGraph
 from app.explain.explainer import explain_propagation
 from app.propagation import engine as propagation
+from app.security.auth import require
 from app.twin.state import TwinState
 
-router = APIRouter(tags=["twin"])
+router = APIRouter(tags=["twin"], dependencies=[Depends(require("viewer"))])
 
 
 class TwinSnapshot(BaseModel):

@@ -37,6 +37,10 @@ WINDOW = 62  # the twin judges an event after 60 s
 PREDICTED = ("severe", "high", "moderate")
 
 http = httpx.Client(timeout=10, trust_env=False)
+sys.path.insert(0, str(ROOT / "tools"))
+from simucore_session import login  # noqa: E402
+
+login(http)  # the backend needs a session, as for the 3D page
 
 
 def ctl(*a: str) -> str:

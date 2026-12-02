@@ -4,6 +4,7 @@ import { ago, clock, STATUS, TYPE } from "../twin/format";
 import { iconOf } from "../twin/icons";
 import { useFreshness, useTwin, type Toast } from "../twin/store";
 import { useImpact } from "../twin/impact";
+import { signOut, useSession } from "../twin/session";
 import { STATUSES, type Status } from "../twin/types";
 import { useView, type Preset } from "../twin/view";
 import { Alerts, EventList, useAlerts } from "./Events";
@@ -52,6 +53,7 @@ export function TopBar() {
           );
         })}
       </nav>
+      <UserChip />
       <button type="button" className="search-btn" onClick={() => set({ searchOpen: true })} aria-label="Search components">
         <Icon name="search" size={14} /><span>Search components</span><kbd>Ctrl K</kbd>
       </button>
@@ -85,6 +87,17 @@ export function Banner() {
     connecting: "Connecting to the digital twin…",
   };
   return <div className="banner" role="alert" data-testid="banner" data-state={fresh}><Icon name="triangle" size={15} />{texts[fresh]}</div>;
+}
+
+function UserChip() {
+  const me = useSession((s) => s.me);
+  if (!me) return null;
+  return (
+    <span className="user-chip" data-testid="user" data-role={me.role} title={`Signed in as ${me.username} (${me.role})`}>
+      <Icon name="person" size={13} /> {me.username} <span className="muted">{me.role}</span>
+      <button type="button" className="linklike" onClick={() => void signOut()} data-testid="sign-out">sign out</button>
+    </span>
+  );
 }
 
 /** What-if mode: on, the scene shows simulations; off, the live bank. */

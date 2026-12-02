@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal
 
 import anyio
-from fastapi import APIRouter, HTTPException, Path, Query, Request, Response, WebSocket
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response, WebSocket
 from fastapi import WebSocketDisconnect as Disconnect
 
 from app.digital_twin import propagation
@@ -17,9 +17,11 @@ from app.digital_twin.history import HistoryUnavailable, TwinHistory
 from app.digital_twin.hub import MAX_CLIENTS, Client
 from app.digital_twin.model import ComponentType, LinkKind, Status
 from app.digital_twin.state import DigitalTwin
+from app.security.auth import require, websocket_user
 
 log = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/v2/twin", tags=["digital twin v2"])
+router = APIRouter(prefix="/api/v2/twin", tags=["digital twin v2"],
+                   dependencies=[Depends(require("viewer"))])
 ws_router = APIRouter()
 Id = Annotated[str, Path(pattern=r"^[a-z][a-z0-9-]{1,60}$")]
 LinkId = Annotated[str, Path(pattern=r"^[a-z][a-z0-9-]{1,60}->[a-z][a-z0-9-]{1,60}$")]
@@ -311,6 +313,9 @@ async def stream(ws: WebSocket) -> None:
         return
     if origin is not None and origin not in ws.app.state.settings.cors_origins:
         await ws.close(1008)  # another web page must not read this stream
+        return
+    if await websocket_user(ws) is None:
+        await ws.close(1008)  # sign in first (the session cookie is sent with the upgrade)
         return
     if len(hub.clients) >= MAX_CLIENTS:
         await ws.close(1013)

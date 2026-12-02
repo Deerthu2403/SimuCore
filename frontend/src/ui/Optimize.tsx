@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTwin } from "../twin/store";
 import {
-  calibrateNow, candidate, fmtObjective, inspect, LABEL, latestOptimization, loadCalibration, OBJECTIVES, startOptimization, useOptimize,
+  calibrateNow, candidate, decide, loadApprovals, loadAudit, requestApproval, useGovernance, fmtObjective, inspect, LABEL, latestOptimization, loadCalibration, OBJECTIVES, startOptimization, useOptimize,
   type Candidate, type Objective, type Optimization, type OptSettings,
 } from "../twin/optimize";
 import { Icon } from "./Icon";
+import { useCan, useSession } from "../twin/session";
 
 const short = (n: string) => n.replace(/ Service$/, "");
 const PRIORITY_COLOR: Record<string, string> = { cheapest: "#7bc96f", fastest: "#5aa2ff", resilient: "#e0a3ff", balanced: "#f2f2f2" };
@@ -25,6 +26,7 @@ export function OptimizePanel() {
       <Recommendations />
       <Compare />
       <Calibration />
+      <Approvals />
       {error && <p className="note warn" data-testid="optimize-error">{error}</p>}
     </div>
   );
@@ -34,6 +36,7 @@ function Run() {
   const s = useOptimize((x) => x.settings);
   const job = useOptimize((x) => x.job);
   const busy = job?.status === "running" || job?.status === "calibrating";
+  const mayRun = useCan("simulate");
   const set = (k: keyof OptSettings, v: number) => useOptimize.setState({ settings: { ...s, [k]: v } });
   const num = (k: keyof OptSettings, label: string, min: number, max: number, step: number) => (
     <label>{label}<input type="number" aria-label={label} value={s[k]} min={min} max={max} step={step}
@@ -50,9 +53,10 @@ function Run() {
         {num("pop_size", "Population", 8, 100, 4)}
         {num("generations", "Generations", 1, 60, 1)}
       </div>
-      <button type="button" className="btn text primary" disabled={busy} onClick={() => void startOptimization()} data-testid="optimize-start">
+      <button type="button" className="btn text primary" disabled={busy || !mayRun} title={mayRun ? undefined : "Needs the role operator"} onClick={() => void startOptimization()} data-testid="optimize-start">
         {busy ? "Optimising…" : "Find configurations"}
       </button>
+      {!mayRun && <p className="sub-note">Your role (viewer) can look at results; running needs the role operator.</p>}
       {job && (
         <div className="optimize-progress" data-testid="optimize-progress" data-status={job.status}>
           <progress max={job.generations} value={job.status === "done" ? job.generations : job.generation} />
@@ -131,6 +135,7 @@ function Scatter({ o, y, selected }: { o: Optimization; y: Objective; selected: 
 function Recommendations() {
   const o = useOptimize((s) => s.result);
   const selected = useOptimize((s) => s.selected);
+  const mayRequest = useCan("simulate");
   if (!o) return null;
   return (
     <section aria-label="Recommendations" data-testid="optimize-recommendations">
@@ -145,6 +150,7 @@ function Recommendations() {
             <ul className="tradeoffs">{r.tradeoffs.slice(0, 5).map((t) => <li key={t}>{t}</li>)}</ul>
             <details><summary>{r.differences.length} changes</summary><ul>{r.differences.map((d) => <li key={d}>{d}</li>)}</ul></details>
             <button type="button" className="linklike" data-testid={`inspect-${r.priority}`} onClick={() => void inspect(r, `Optimised (${r.priority}) against current, at peak ×${o.settings.peak_factor}`)}>Inspect in 3D against the current configuration</button>
+            {mayRequest && <button type="button" className="linklike" data-testid={`request-${r.priority}`} onClick={() => void requestApproval(r, o)}>Request approval to apply</button>}
           </li>
         ))}
       </ul>
@@ -199,6 +205,7 @@ function Compare() {
 function Calibration() {
   const info = useOptimize((s) => s.calibration);
   const cycling = useOptimize((s) => s.cycling);
+  const mayRun = useCan("simulate");
   const names = useTwin((s) => s.mirror?.components);
   const ev = (info?.events ?? []).filter((e) => e.error_before);
   const last = ev[0];
@@ -211,7 +218,7 @@ function Calibration() {
   return (
     <section aria-label="Self-calibration" data-testid="selfcal">
       <h3>Self-calibration (RLS) <span className="count">{info?.cycles ?? 0} cycles</span>
-        <button type="button" className="linklike" disabled={cycling} onClick={() => void calibrateNow()} data-testid="selfcal-now">{cycling ? "measuring (20 s)…" : "calibrate now"}</button>
+        <button type="button" className="linklike" disabled={cycling || !mayRun} onClick={() => void calibrateNow()} data-testid="selfcal-now">{cycling ? "measuring (20 s)…" : "calibrate now"}</button>
       </h3>
       <p className="sub-note">The model's predictions are compared with the bank's measurements; processing times, their growth with load, CPU and calls per request are updated by recursive least squares. Updates that would make the error worse are undone.</p>
       {last ? (
@@ -235,6 +242,64 @@ function Calibration() {
             ))}
           </tbody>
         </table>
+      )}
+    </section>
+  );
+}
+
+/** Human approval of operational actions, and the audit trail. SimuCore never applies anything. */
+function Approvals() {
+  const { approvals, audit, note } = useGovernance();
+  const me = useSession((s) => s.me);
+  const decider = useCan("decide");
+  const auditor = useCan("audit");
+  const [text, setText] = useState("");
+  useEffect(() => {
+    void loadApprovals();
+    if (auditor) void loadAudit();
+    const h = setInterval(() => { void loadApprovals(); if (auditor) void loadAudit(); }, 15000);
+    return () => clearInterval(h);
+  }, [auditor]);
+  return (
+    <section aria-label="Approvals and audit" data-testid="approvals">
+      <h3>Approvals <span className="count">{approvals.filter((a) => a.status === "pending").length} pending</span></h3>
+      <p className="sub-note">Applying a configuration needs a request and the decision of an administrator other than the requester. Approved or not, <b>SimuCore changes nothing</b>: the change is made by people through the bank's own change process.</p>
+      {note && <p className="note" data-testid="approvals-note">{note}</p>}
+      <table className="numbers approvals">
+        <thead><tr><th>Requested</th><th>Action</th><th>By</th><th>Status</th><th /></tr></thead>
+        <tbody>
+          {approvals.slice(0, 12).map((a) => (
+            <tr key={a.id} data-id={a.id} data-status={a.status}>
+              <td>{a.created_at.slice(0, 16).replace("T", " ")}</td>
+              <td>{a.title}</td>
+              <td>{a.requested_by}</td>
+              <td>{a.status}{a.decided_by ? ` by ${a.decided_by}` : ""}</td>
+              <td>
+                {a.status === "pending" && decider && a.requested_by !== me?.username && <>
+                  <button type="button" className="linklike" data-testid="approve" onClick={() => void decide(a.id, "approved", text)}>approve</button>
+                  <button type="button" className="linklike" data-testid="reject" onClick={() => void decide(a.id, "rejected", text)}>reject</button>
+                </>}
+                {a.status === "pending" && a.requested_by === me?.username && (
+                  <button type="button" className="linklike" onClick={() => void decide(a.id, "withdrawn", "")}>withdraw</button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {decider && <input type="text" className="approval-note" placeholder="Note for your decision (optional)" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} aria-label="Decision note" />}
+      {auditor && (
+        <>
+          <h3>Audit trail <span className="count">latest {audit.length}</span></h3>
+          <table className="numbers audit" data-testid="audit">
+            <thead><tr><th>Time</th><th>Who</th><th>Action</th><th>Outcome</th></tr></thead>
+            <tbody>
+              {audit.map((e, i) => (
+                <tr key={i}><td>{e.ts.slice(11, 19)}</td><td>{e.actor} <span className="muted">{e.role ?? ""}</span></td><td>{e.action}{e.target ? ` · ${e.target.slice(0, 12)}` : ""}</td><td>{e.outcome}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </>
       )}
     </section>
   );

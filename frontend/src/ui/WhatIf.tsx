@@ -8,6 +8,7 @@ import {
   type Change, type Run, type Side,
 } from "../twin/whatif";
 import { Icon, StatusChip } from "./Icon";
+import { useCan } from "../twin/session";
 
 const short = (n: string) => n.replace(/ Service$/, "");
 const pct = (x: number | null | undefined) => (x === null || x === undefined ? "–" : `${(x * 100).toFixed(1)} %`);
@@ -41,6 +42,7 @@ function Build() {
   const service = services.some((c) => c.id === selected) ? selected! : target || services[0]?.id || "";
   const names = useTwin((s) => s.mirror?.components);
   const { changes, name, duration, running, calibrating, calibration } = useWhatIf();
+  const mayRun = useCan("simulate");
   const [v, setV] = useState({ at: 20, latency: 300, cpu: 80, mem: 100, factor: 3, slots: 8, replicas: 2, cores: 8, net: 50, loss: 0, db: 200, down: 20, up: 50, scope: "all" });
   const num = (k: keyof typeof v, min: number, max: number, step = 1, label = "") => (
     <input type="number" aria-label={label || k} value={v[k] as number} min={min} max={max} step={step}
@@ -98,12 +100,12 @@ function Build() {
         <select aria-label="Simulated time" value={duration} onChange={(e) => useWhatIf.setState({ duration: Number(e.target.value) })}>
           {[60, 120, 300, 600].map((d) => <option key={d} value={d}>{d / 60} min</option>)}
         </select>
-        <button type="button" className="btn text primary" disabled={running || !changes.length} onClick={() => void simulate()} data-testid="whatif-simulate">
+        <button type="button" className="btn text primary" disabled={running || !changes.length || !mayRun} title={mayRun ? undefined : "Needs the role operator"} onClick={() => void simulate()} data-testid="whatif-simulate">
           {running ? "Simulating…" : "Run simulation"}
         </button>
       </div>
       <p className="sub-note" data-testid="whatif-calibration">
-        <button type="button" className="linklike" disabled={calibrating} onClick={() => void calibrate(20)}>{calibrating ? "calibrating (20 s)…" : "Calibrate on the live bank"}</button>
+        <button type="button" className="linklike" disabled={calibrating || !mayRun} onClick={() => void calibrate(20)}>{calibrating ? "calibrating (20 s)…" : "Calibrate on the live bank"}</button>
         {cal ? `model within ${cal.mean_pct} % (mean) and ${cal.p95_pct} % (p95) of the measured latency` : "calibrates itself from the twin's measurements on the first run"}
       </p>
     </section>

@@ -6,7 +6,7 @@
  *
  *  Needs the Docker stack; starts and stops the simulated bank itself. */
 import { execFile, spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -17,6 +17,37 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
 const BASE = process.env.SIMUCORE_URL ?? "http://localhost:8080";
 const API = `${BASE}/api/v2/twin`;
+
+// ------------------------------------------------------------------- sign-in (Phase 10)
+/** The administrator of the local .env (development values, never committed). */
+function credentials() {
+  const env = { ...process.env };
+  const dot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".env");
+  if (!env.SIMUCORE_ADMIN_PASSWORD && existsSync(dot)) {
+    for (const line of readFileSync(dot, "utf-8").split(String.fromCharCode(10))) {
+      const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
+      if (m && !(m[1] in env)) env[m[1]] = m[2];
+    }
+  }
+  return { username: env.SIMUCORE_ADMIN_USER, password: env.SIMUCORE_ADMIN_PASSWORD };
+}
+const SIGN_IN = { "X-Requested-With": "simucore", "Content-Type": "application/json" };
+let sessionCookie = "";
+/** This script's own requests to the stack carry the session, as the browser's do. */
+async function nodeSignIn() {
+  const r = await nodeFetch(`${BASE}/api/v2/auth/login`, { method: "POST", headers: SIGN_IN, body: JSON.stringify(credentials()) });
+  if (!r.ok) throw new Error(`sign-in failed: ${r.status}`);
+  sessionCookie = r.headers.get("set-cookie").split(";")[0];
+}
+const nodeFetch = globalThis.fetch;
+globalThis.fetch = (url, init = {}) => String(url).startsWith(BASE)
+  ? nodeFetch(url, { ...init, headers: { ...(init.headers ?? {}), Cookie: sessionCookie, "X-Requested-With": "simucore" } })
+  : nodeFetch(url, init);
+/** A browser context signs in through its request context, which shares its cookies. */
+async function signInContext(context) {
+  const r = await context.request.post(`${BASE}/api/v2/auth/login`, { headers: SIGN_IN, data: credentials() });
+  if (!r.ok()) throw new Error(`browser sign-in failed: ${r.status()}`);
+}
 const BANK_PY = join(ROOT, "banking-sim", ".venv", "Scripts", "python.exe");
 const DOCKER = process.env.DOCKER ?? "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe";
 const OUT = join(HERE, "..", "results");
@@ -95,6 +126,7 @@ async function open(opts = {}) {
     if (m.type() === "error" || /THREE|shader|WebGL/i.test(m.text())) if (!opts.quiet) problems.push(`console ${m.type()}: ${m.text().slice(0, 300)}`);
   });
   if (opts.before) await opts.before(page);
+  await signInContext(page.context());
   await page.goto(BASE);
   if (opts.wait !== false) {
     await until("scene drawn", () => page.evaluate(() => window.__simucore?.frames().count > 30 && window.__simucore.nodes().length > 0), 30);
@@ -183,11 +215,12 @@ check("U02", "Every number shown equals the twin's value (compared at the same v
   let moments = 0;
   const compare = async (read) => {
     for (let i = 0; i < 25; i++) {
-      const r = await page.evaluate(async (src) => {
+      // Composed here, not with new Function in the page: the page's CSP forbids eval.
+      const r = await page.evaluate(`(async () => {
         const t = await (await fetch("/api/v2/twin")).json();
         await new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
-        return { same: t.meta.version === window.__simucore.version(), t, shown: new Function(`return (${src})()`)() };
-      }, read.toString());
+        return { same: t.meta.version === window.__simucore.version(), t, shown: (${read.toString()})() };
+      })()`);
       if (r.same) return r;
       await sleep(60);
     }
@@ -946,6 +979,7 @@ check("U26", "No 3D graphics: the panels still work and say what is missing", as
   const b = await chromium.launch({ channel: "msedge", headless: true, args: ["--disable-3d-apis", "--disable-gpu"] });
   try {
     const page = await b.newPage({ viewport: { width: 1600, height: 900 } });
+    await signInContext(page.context());
     await page.goto(BASE);
     await page.waitForSelector("[data-testid=scene-error]", { timeout: 15000 });
     await select(page, "bank-account");
@@ -1335,7 +1369,9 @@ async function tealAround(page, p, half = 70) {
   const clip = { x: Math.max(0, p.x - half), y: Math.max(0, p.y - half), width: half * 2, height: half * 2 };
   const png = (await page.screenshot({ clip })).toString("base64");
   return page.evaluate(async (b64) => {
-    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+    // decoded from bytes: the page's CSP (connect-src 'self') does not allow fetching a data: URL
+    const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+    const bmp = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
     const c = new OffscreenCanvas(bmp.width, bmp.height).getContext("2d");
     c.drawImage(bmp, 0, 0);
     const d = c.getImageData(0, 0, bmp.width, bmp.height).data;
@@ -1676,6 +1712,74 @@ check("U45", "Self-calibration: a cycle compares prediction and measurement, upd
   return { error_before: ev.error_before.latency_mape, error_after: ev.error_after.latency_mape, accepted: ev.accepted };
 });
 
+// ------------------------------------------------------------------- sign-in and roles
+async function signInForm(page, username, password) {
+  await page.fill("[data-testid=signin-user]", username);
+  await page.fill("[data-testid=signin-password]", password);
+  await page.click("[data-testid=signin-submit]");
+}
+
+check("U46", "Sign-in, roles and four-eyes approval: nothing without a session, viewers only look, an admin decides", async (page) => {
+  const suffix = Date.now().toString(36);
+  const users = { viewer: `e2e-viewer-${suffix}`, operator: `e2e-operator-${suffix}` };
+  for (const [role, name] of Object.entries(users)) {
+    const r = await fetch(`${BASE}/api/v2/users`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: name, password: "e2e-password-long", role }) });
+    ok(r.ok, `create ${role}: ${r.status}`);
+  }
+  // a fresh browser without a session: the sign-in, and not a byte of the twin
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const anon = await ctx.newPage();
+  const asked = [];
+  anon.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  anon.on("websocket", (w) => asked.push(w.url()));
+  await anon.goto(BASE);
+  await anon.waitForSelector("[data-testid=signin]", { timeout: 10000 });
+  ok(!asked.some((p) => p.includes("/api/v2/twin") || p.includes("/ws/") || p.includes("/monitoring/")), asked);
+  await signInForm(anon, users.viewer, "wrong-password");
+  await until("refused", () => anon.$("[data-testid=signin-error]"), 10);
+  // the viewer: sees everything, may run nothing
+  await signInForm(anon, users.viewer, "e2e-password-long");
+  await until("signed in", () => anon.$("[data-testid=user][data-role=viewer]"), 15);
+  await until("scene", () => anon.evaluate(() => window.__simucore?.nodes().length > 0), 30);
+  await anon.keyboard.press("w");
+  await until("what-if", () => anon.$("[data-testid=whatif-simulate]"), 10);
+  ok(await anon.$eval("[data-testid=whatif-simulate]", (b) => b.disabled), "viewer cannot simulate");
+  const denied = await anon.evaluate(async () => (await fetch("/api/v2/whatif/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status);
+  same(denied, 403, "the API refuses the viewer too");
+  await anon.click("[data-testid=sign-out]");
+  await until("signed out", () => anon.$("[data-testid=signin]"), 10);
+  // the operator asks for approval, and cannot approve
+  await signInForm(anon, users.operator, "e2e-password-long");
+  await until("operator", () => anon.$("[data-testid=user][data-role=operator]"), 15);
+  const req = await anon.evaluate(async () => (await fetch("/api/v2/approvals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Apply the balanced configuration (e2e)", source_ref: "e2e" }) })).json());
+  ok(req.status === "pending", req);
+  const self = await anon.evaluate(async (id) => (await fetch(`/api/v2/approvals/${id}/decision`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "approved" }) })).status, req.id);
+  same(self, 403, "operators do not decide");
+  await ctx.close();
+  // the administrator (the main page) decides in the panel
+  await openOptimise(page);
+  await until("request listed", () => page.$(`[data-testid=approvals] tr[data-id="${req.id}"] [data-testid=approve]`), 20, 500);
+  await page.click(`[data-testid=approvals] tr[data-id="${req.id}"] [data-testid=approve]`);
+  await until("approved", async () => (await page.getAttribute(`[data-testid=approvals] tr[data-id="${req.id}"]`, "data-status")) === "approved", 15);
+  ok((await page.textContent("[data-testid=approvals-note]")).includes("outside SimuCore"), "nothing is applied");
+  const audit = await (await fetch(`${BASE}/api/v2/audit?limit=200`)).json();
+  for (const action of ["auth.login", "approval.request", "approval.approved", "auth.logout"]) {
+    ok(audit.some((e) => e.action === action), `audit lacks ${action}`);
+  }
+  ok(audit.some((e) => e.action === "auth.login" && e.outcome === "denied" && e.actor === users.viewer), "the failed sign-in is recorded");
+  await page.screenshot({ path: join(OUT, "approvals.png") });
+  // A second browser context with its own 3D scene can make the GPU take this page's WebGL
+  // context away and give it back. That is allowed only if the scene really recovered.
+  const lost = problems.filter((p) => /Context (Lost|Restored)|CONTEXT_LOST/.test(p));
+  if (lost.length) {
+    const before = (await hook(page, "frames")).count;
+    await sleep(1500);
+    ok((await hook(page, "frames")).count > before + 20, "the scene did not recover");
+    for (let i = problems.length - 1; i >= 0; i--) if (lost.includes(problems[i])) problems.splice(i, 1);
+  }
+  return { audit_entries: audit.length, request: req.id, webgl_context_restored: lost.length > 0 };
+});
+
 // ---------------------------------------------------------------------- main
 const wanted = process.argv.slice(2);
 const results = [];
@@ -1686,6 +1790,7 @@ if (/"alive"/.test(state)) {
   process.exit(2);
 }
 // fresh synthetic data: long runs pay out the accounts, and then no payment gets through
+await nodeSignIn();
 await bank("reset");
 await bank("up");
 traffic();

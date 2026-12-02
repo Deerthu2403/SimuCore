@@ -2,176 +2,122 @@
 
 **An Intelligent, Self-Calibrating 3D Digital Twin Framework for Banking Infrastructure**
 
-SimuCore mirrors a banking software estate — microservices, databases, servers,
-network devices and their dependencies — in an interactive 3D environment. It
-monitors the twin in real time, predicts failures, analyses how failures
-propagate through dependencies, runs what-if simulations, optimises resources
-with NSGA-II, calibrates itself from actual-vs-predicted outcomes and explains
-every recommendation.
+SimuCore mirrors a banking software estate (eight microservices, their database, servers,
+network and the dependencies between them) in an interactive 3D environment. It measures the bank
+in real time, detects unusual behaviour (Isolation Forest), predicts degradation and failure
+(XGBoost), shows how a failure spreads (dependency graph and BFS), simulates alternatives (SimPy),
+recommends configurations with their trade-offs (NSGA-II) and keeps its simulation calibrated
+against measurements (recursive least squares).
 
-> **Status: simulated banking microservices, monitoring, digital twin core, 3D interface.** The 3D interface shows the
-> live twin of the eight services running in [`banking-sim/`](banking-sim). No real
-> bank is involved.
-> Production data enters later only through secure, read-only telemetry adapters.
+> **Synthetic data only.** The bank is simulated ([`banking-sim/`](banking-sim)): its customers,
+> accounts and transactions are generated. SimuCore only reads from it; it changes nothing; every
+> operational action would need a human approval and is carried out outside SimuCore.
 
-## Capabilities and status
+## Architecture
 
-| Capability | Module | Phase | Status |
-|---|---|---|---|
-| Real-time infrastructure monitoring | `backend/app/twin`, `adapters` | 1 | ✅ working (simulated source) |
-| Interactive 3D digital twin | `frontend` | 1 / 5 | ✅ live 3D data centre on the twin core ([doc 11](docs/11-3d-interface.md)) |
-| Dependency-aware failure propagation | `backend/app/digital_twin/propagation.py` | 1 / 7 | ✅ weighted BFS on the live twin's graph, 3D path, simulation, events judged against measurements ([doc 13](docs/13-failure-propagation.md)) |
-| Explainable recommendations | `backend/app/explain`, `recommendation` | 1 / 5 | ✅ propagation explanations; rest in P5 |
-| AI anomaly & failure prediction | `intelligence` | 3 / 6 | ✅ Isolation Forest and XGBoost, validated on the running bank ([doc 12](docs/12-ai-module.md)) |
-| What-if simulation (SimPy) | `backend/app/whatif` | 4 / 8 | ✅ discrete-event model on a calibrated virtual copy, ten scenarios, 3D what-if mode, validated against controlled experiments ([doc 14](docs/14-whatif-simulation.md)) |
-| Resource optimisation (NSGA-II) | `backend/app/optimize` | 5 / 9 | ✅ five objectives through the simulation, Pareto front, recommendations with trade-offs, inspected in 3D; recommendations only ([doc 15](docs/15-optimization-calibration.md)) |
-| Self-calibration | `backend/app/calibration` | 5 / 9 | ✅ recursive least squares on the simulation model, guarded and recorded ([doc 15](docs/15-optimization-calibration.md)) |
-
-## Repository layout
-
-```
-SimuCore/
-├── backend/                  FastAPI service (Python)
-│   ├── app/
-│   │   ├── api/v1/           REST routes (health, twin, propagation) + WebSocket
-│   │   ├── core/             config, logging, event bus
-│   │   ├── domain/           models, inter-module contracts, topology graph
-│   │   ├── adapters/         read-only telemetry adapters (simulated, prometheus)
-│   │   ├── simulation/       reference bank topology, synthetic telemetry, SimPy what-if
-│   │   ├── digital_twin/     twin core (API v2): model, health, sync, history
-│   │   ├── twin/             Phase 1 twin state + synchroniser (API v1)
-│   │   ├── propagation/      failure propagation engine
-│   │   ├── ml/               anomaly detection & failure prediction   (P3)
-│   │   ├── optimization/     NSGA-II optimiser                         (P5)
-│   │   ├── calibration/      self-calibration loop                     (P5)
-│   │   ├── explain/          explanation builders
-│   │   ├── recommendation/   recommendation service                    (P5)
-│   │   ├── db/               SQLAlchemy persistence                    (P2)
-│   │   └── main.py           application factory
-│   ├── tests/                pytest suite
-│   └── requirements*.txt
-├── frontend/                 React + TypeScript + React Three Fiber
-│   ├── src/{twin,scene,ui,test}
-│   └── e2e/                  tests in a real browser
-├── banking-sim/              Eight simulated banking microservices, workloads, failure scenarios
-├── monitoring/               Monitoring service: collection, checks, history, streaming
-├── intelligence/             AI service: anomaly detection, failure prediction, training
-├── database/schema/          PostgreSQL DDL (auto-applied by the container)
-├── infra/                    docker-compose, Prometheus, Grafana provisioning
-└── docs/                     architecture & design documents
+```mermaid
+flowchart LR
+  BANK["Simulated bank<br/>8 microservices"] -->|scrape| PROM["Prometheus"] --> MON["Monitoring<br/>service"]
+  MON -->|WebSocket| TWIN["Digital twin backend<br/>statuses · propagation (BFS) ·<br/>what-if (SimPy) · NSGA-II · RLS ·<br/>sign-in, roles, audit"]
+  MON -->|WebSocket| AI["AI service<br/>Isolation Forest · XGBoost"] -->|WebSocket| TWIN
+  TWIN -->|"WebSocket, REST"| UI["3D interface<br/>(React, Three.js)"]
+  MON & AI & TWIN --> PG[("PostgreSQL")]
 ```
 
-## Documentation
+Details: [doc 16, the system as built](docs/16-system-overview.md).
 
-1. [System architecture](docs/01-system-architecture.md)
-2. [Backend & frontend architecture](docs/02-backend-frontend-architecture.md)
-3. [Twin synchronisation & secure adapters](docs/03-twin-synchronization.md)
-4. [Module / algorithm communication](docs/04-module-communication.md)
-5. [Database schema](docs/05-database-schema.md)
-6. [3D user interface](docs/06-3d-user-interface.md)
-7. [Development roadmap](docs/07-roadmap.md)
-8. [Simulated banking microservices](docs/08-banking-microservices.md)
-9. [Monitoring and data collection](docs/09-monitoring.md)
-10. [Digital twin core](docs/10-digital-twin-core.md)
-11. [Interactive 3D interface](docs/11-3d-interface.md)
-12. [Anomaly detection and failure prediction](docs/12-ai-module.md)
-13. [Failure propagation analysis](docs/13-failure-propagation.md)
-14. [What-if simulation](docs/14-whatif-simulation.md)
-15. [Optimisation and self-calibration](docs/15-optimization-calibration.md)
+| Capability | Where | Document |
+|---|---|---|
+| Simulated banking microservices, faults, workload | `banking-sim/` | [08](docs/08-banking-microservices.md) |
+| Monitoring and real-time metrics | `monitoring/`, `infra/prometheus` | [09](docs/09-monitoring.md) |
+| Digital twin core, six statuses, API v2, WebSocket | `backend/app/digital_twin` | [10](docs/10-digital-twin-core.md) |
+| Interactive 3D interface | `frontend/` | [11](docs/11-3d-interface.md) |
+| Anomaly detection and failure prediction | `intelligence/` | [12](docs/12-ai-module.md) |
+| Failure propagation (dependency graph, BFS) | `backend/app/digital_twin/propagation.py` | [13](docs/13-failure-propagation.md) |
+| What-if simulation (SimPy) | `backend/app/whatif` | [14](docs/14-whatif-simulation.md) |
+| Optimisation (NSGA-II) and self-calibration (RLS) | `backend/app/optimize`, `backend/app/calibration` | [15](docs/15-optimization-calibration.md) |
+| Sign-in, roles, audit trail, approvals | `backend/app/security` | [17](docs/17-deployment.md#4-security) |
 
-## Getting started (local, Windows PowerShell)
+## Quick start
 
-Prerequisites: Python 3.11+, Node.js 20+. Docker Desktop is optional (needed
-only for PostgreSQL / Prometheus / Grafana).
-
-```powershell
-# 1. Backend
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload --port 8000
-```
-
-```powershell
-# 2. Frontend (new terminal)
-cd frontend
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. The 3D interface shows the twin core, which needs the monitoring service;
-the simplest way to run all of it is the Docker stack below. Without it the page waits for data.
-
-API docs: http://localhost:8000/docs · Prometheus metrics: http://localhost:8000/metrics/
-
-### Show the running banking services
-
-With the Docker stack running, start the bank and give it some traffic, then open
-http://localhost:8080:
-
-```powershell
-cd banking-sim; .\.venv\Scripts\python bankctl.py up
-```
-
-```powershell
-cd banking-sim; .\.venv\Scripts\python bankctl.py workload normal --duration 3600
-```
-
-The Phase 1 twin (API v1) can also show the services, without monitoring:
-
-```powershell
-cd backend; .\.venv\Scripts\python -m uvicorn app.main:app --env-file bank-services.env --port 8000
-```
-
-Leave out `--env-file` to use the built-in simulation. The API v1 in Docker uses the built-in
-simulation.
-
-### Full stack with Docker
+Requirements: Docker Desktop (Compose 2.20+); for the bank as local processes and the tests also
+Python 3.11+ and Node.js 20+.
 
 ```powershell
 Copy-Item .env.example .env
+Copy-Item banking-sim/.env.example banking-sim/.env
 ```
 
-Fill in the seven empty passwords in `.env` (the file says how), then:
+Fill in every value in both files (they say how). Then the whole system, bank included, in containers:
 
 ```powershell
-docker compose --env-file .env -f infra/docker-compose.yml up -d --build
+docker compose up -d --build
 ```
 
-Without `--env-file` it refuses to start rather than using default passwords. All ports are reachable
-from this PC only. PostgreSQL and Grafana take their passwords on first start; to change them later,
-remove the volumes (this deletes the data): `docker compose --env-file .env -f
-infra/docker-compose.yml down --volumes`.
+Open http://localhost:8080 and sign in with `SIMUCORE_ADMIN_USER` / `SIMUCORE_ADMIN_PASSWORD`.
+Every port is published on 127.0.0.1 only. Give the bank traffic:
 
-| Service | URL |
+```powershell
+cd banking-sim; $env:BANKCTL_MODE = "docker"; python bankctl.py workload normal --rps 10 --duration 3600
+```
+
+Installation in detail, the bank as local processes, configuration, security, upgrades, backups, a
+future Kubernetes deployment and connecting real infrastructure through read-only adapters:
+[doc 17](docs/17-deployment.md). A guided demonstration: [doc 19](docs/19-demonstration.md).
+
+## Results
+
+All measured on the running system; nothing is estimated or copied from elsewhere. Testing report
+and performance evaluation: [doc 18](docs/18-testing-and-evaluation.md), including the ten
+end-to-end experiments and what did not work as hoped.
+
+## Documentation
+
+| | |
 |---|---|
-| Frontend | http://localhost:8080 |
-| Backend API | http://localhost:8000/docs |
-| Monitoring API | http://localhost:8200/docs |
-| AI API | http://localhost:8300/docs |
-| Prometheus | http://localhost:9090 |
-| Grafana | http://localhost:3000 (dashboard *SimuCore - Twin Overview*) |
-| PostgreSQL | localhost:5432 (schema from `database/schema/001_init.sql`) |
+| [16 · The system as built](docs/16-system-overview.md) | components, data flow, security boundaries |
+| [17 · Installation, deployment and security](docs/17-deployment.md) | install, Compose, configuration, sign-in and roles, audit, approvals, Kubernetes, read-only adapters |
+| [18 · Testing and evaluation](docs/18-testing-and-evaluation.md) | test suites, ten end-to-end experiments, performance |
+| [19 · Demonstration workflow](docs/19-demonstration.md) | a 25-minute guided demonstration |
+| [20 · Algorithms](docs/20-algorithms.md) | statuses, Isolation Forest, XGBoost, BFS, SimPy, NSGA-II, RLS |
+| [API reference](docs/api/README.md) | every endpoint, WebSockets, [OpenAPI](docs/api/openapi.json) |
+| [05 · Database schema](docs/05-database-schema.md) | tables, roles, migrations |
+| [08](docs/08-banking-microservices.md) – [15](docs/15-optimization-calibration.md) | one document per part, with its own validation |
+| [01](docs/01-system-architecture.md) – [07](docs/07-roadmap.md) | the original design of Phase 1 and the roadmap |
 
-### Tests
+## Repository
+
+```
+backend/        FastAPI: digital twin core, propagation, what-if, optimisation, calibration, security
+frontend/       React + TypeScript + Three.js 3D interface; e2e/ tests in a real browser
+banking-sim/    eight simulated banking microservices, workloads, fault injection (bankctl.py)
+monitoring/     monitoring service: collection, quality checks, history, streaming
+intelligence/   AI service: Isolation Forest, XGBoost, training and validation
+database/       PostgreSQL schema and migrations
+infra/          Docker Compose, Prometheus, Grafana; tests/ stack check
+experiments/    the ten end-to-end experiments and their results
+tools/          helpers for the test harnesses
+docs/           documentation
+```
+
+## Tests
 
 ```powershell
 cd backend; .\.venv\Scripts\python -m pytest -q
-cd frontend; npm run typecheck; npm test; npm run build
+cd frontend; npm test; npm run typecheck; npm run build
 ```
 
 ```powershell
-cd frontend; node e2e/run.mjs   # the 3D interface in Microsoft Edge, about 20 minutes
+cd frontend; node e2e/run.mjs                                   # 46 checks in Edge, about 40 minutes
+backend\.venv\Scripts\python infra/tests/stack_check.py         # the Docker stack, about 3 minutes
+backend\.venv\Scripts\python experiments/run_experiments.py     # ten end-to-end experiments, about 50 minutes
 ```
 
-```powershell
-backend\.venv\Scripts\python infra/tests/stack_check.py   # the whole Docker stack, about 3 minutes
-```
+Each part also has a live check against the running bank; see its document.
 
-Latest stack results: [infra/results/stack.md](infra/results/stack.md).
+## Security restrictions
 
-AI module (training, recordings, live check): see [doc 12](docs/12-ai-module.md).
-Failure propagation (live check on the real bank): see [doc 13](docs/13-failure-propagation.md).
-What-if simulation (validation against controlled experiments): see [doc 14](docs/14-whatif-simulation.md).
-Optimisation and self-calibration (repeatable experiments): see [doc 15](docs/15-optimization-calibration.md).
+No connection to real banking customer accounts, no access to real financial records, no
+modification of transactions, no automatic deployment of infrastructure changes. Recommendations
+are recommendations; any operational action needs a recorded human approval by someone other than
+the requester and is carried out outside SimuCore.

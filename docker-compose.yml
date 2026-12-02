@@ -1,0 +1,17 @@
+# The complete SimuCore system in containers:
+#   the platform (PostgreSQL, Prometheus, Grafana, monitoring, AI service, backend, 3D frontend)
+#   and the simulated bank (eight microservices). Synthetic data only.
+#
+#   cp .env.example .env                         and fill in every value (see docs/16)
+#   cp banking-sim/.env.example banking-sim/.env and set BANK_INTERNAL_KEY
+#   docker compose up -d --build
+#   open http://localhost:8080 and sign in with SIMUCORE_ADMIN_USER / SIMUCORE_ADMIN_PASSWORD
+#
+# Every port is published on 127.0.0.1 only. The bank can also run as local processes instead
+# (banking-sim/bankctl.py up); then start only the platform: docker compose -f infra/docker-compose.yml.
+name: simucore
+include:
+  - path: infra/docker-compose.yml
+    env_file: .env
+  - path: banking-sim/docker-compose.yml
+    env_file: banking-sim/.env

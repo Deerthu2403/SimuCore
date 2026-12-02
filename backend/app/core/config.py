@@ -13,6 +13,7 @@ class Settings(BaseSettings):
 
     env: str = "development"
     log_level: str = "INFO"
+    log_format: str = "text"  # text | json
     api_prefix: str = "/api/v1"
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:8080"]
 
@@ -44,6 +45,15 @@ class Settings(BaseSettings):
     twin_ai_ws: str | None = "ws://127.0.0.1:8300/ws/insights"  # None: without AI insights
     # seconds between self-calibration cycles of the what-if model (RLS); 0: none in the background
     whatif_selfcal_interval_s: float = 60.0
+
+    # Sign-in and roles (Phase 10). On by default; tests switch it off explicitly.
+    auth_enabled: bool = True
+    auth_secret: str | None = None  # signs sessions; without it a random one per process
+    admin_user: str | None = None  # bootstrap administrator, created if missing
+    admin_password: str | None = None
+    session_hours: float = 8.0
+    secure_cookies: bool = False  # true behind HTTPS
+    login_attempts: int = 5  # failed sign-ins per user and client within 5 minutes
 
     # Prometheus adapter (future production integration; read-only)
     prometheus_url: str = "http://localhost:9090"

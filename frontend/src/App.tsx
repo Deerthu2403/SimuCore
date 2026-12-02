@@ -6,8 +6,19 @@ import { useView } from "./twin/view";
 import { Banner, Drawer, Legend, ModeNote, Search, Toasts, Toolbar, TopBar, toggleWhatIf, WhatIfBanner } from "./ui/Chrome";
 import { Inspector } from "./ui/Inspector";
 import { LeftPanel } from "./ui/LeftPanel";
+import { SignIn } from "./ui/SignIn";
+import { useSession, whoAmI } from "./twin/session";
 
 export default function App() {
+  const state = useSession((s) => s.state);
+  useEffect(() => { void whoAmI(); }, []);
+  if (state === "checking") return <div className="waiting"><span className="spinner" />Checking your session…</div>;
+  if (state !== "signed-in") return <SignIn />;
+  return <Twin />;
+}
+
+/** Everything after sign-in: only now are the twin's and the monitoring's streams opened. */
+function Twin() {
   useEffect(startTwin, []);
   useEffect(connectMonitoring, []);
   useKeys();

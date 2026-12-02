@@ -39,6 +39,10 @@ API = "http://127.0.0.1:8000"
 LEARN = [10, 20, 30, 20, 10, 30]
 TEST = [15, 25]
 http = httpx.Client(timeout=180, trust_env=False)
+sys.path.insert(0, str(ROOT / "tools"))
+from simucore_session import login  # noqa: E402
+
+login(http)  # the backend needs a session, as for the 3D page
 load: subprocess.Popen | None = None
 
 

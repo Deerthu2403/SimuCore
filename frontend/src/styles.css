@@ -381,3 +381,16 @@ button.event:hover { background: var(--hover); }
 .optimize-cards .tradeoffs { margin: 3px 0 3px 14px; padding: 0; color: var(--text2); }
 .optimize-cards details { color: var(--text2); }
 .optimize-config td b, .optimize-panel table b { color: var(--text); }
+
+/* sign-in and user */
+.signin { display: grid; place-items: center; min-height: 100vh; background: var(--bg); }
+.signin form { display: grid; gap: 10px; width: min(340px, 90vw); padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.signin h1 { display: flex; gap: 8px; align-items: center; font-size: 20px; margin: 0; }
+.signin label { display: grid; gap: 4px; font-size: 12px; color: var(--text2); }
+.signin input { height: 30px; background: var(--raised); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 0 8px; }
+.signin .btn { height: 32px; }
+.user-chip { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; margin-left: auto; margin-right: 8px; white-space: nowrap; }
+.user-chip .linklike { margin: 0; }
+.optimize-panel > [data-testid=approvals] { grid-column: 1 / -1; }
+.approvals td, .audit td { white-space: normal; }
+.approval-note { width: 100%; height: 26px; margin-top: 6px; background: var(--raised); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; }
